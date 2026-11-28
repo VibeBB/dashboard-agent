@@ -451,13 +451,17 @@ def main() -> int:
         return 2
     plugin_root = _plugin_root()
     source = resolve_source(plugin_root)
+    docker = shutil.which("docker")
+    needs_docker = mode == "docker" or arguments[0] == "prewarm"
     try:
         try:
-            pin = image_pin(plugin_root) if mode == "docker" or arguments[0] == "prewarm" else None
+            pin = image_pin(plugin_root) if needs_docker and docker is not None else None
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             raise RuntimeError(f"cannot verify release image metadata: {exc}") from exc
         image = pin["ref"] if pin is not None else None
         if arguments[0] == "prewarm":
+            if docker is None:
+                raise RuntimeError("docker is not on PATH" + _conversation_container_hint())
             if pin is None:
                 raise RuntimeError("no dashboard tools image is configured")
             if not _image_ready(
@@ -468,7 +472,6 @@ def main() -> int:
             ):
                 raise RuntimeError(f"could not pull dashboard tools image {image}")
             return 0
-        docker = shutil.which("docker")
         if mode == "docker":
             if docker is None or image is None:
                 missing: list[str] = []
@@ -476,7 +479,7 @@ def main() -> int:
                 if docker is None:
                     missing.append("docker is not on PATH")
                     suggestions.append("install Docker")
-                if image is None:
+                if docker is not None and image is None:
                     missing.append(
                         "no image resolved from DASHBOARD_TOOLS_IMAGE or the dashboard image lock"
                     )
