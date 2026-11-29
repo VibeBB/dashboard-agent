@@ -188,7 +188,7 @@ def test_installed_launcher_does_not_fall_back_to_lock(
         json.dumps({"image": installed.IMAGE, "digest": DIGEST}), encoding="utf-8"
     )
 
-    def unavailable(_path: Path) -> installed.ReleaseImage:
+    def unavailable(_path: Path, *, cache: Path | None = None) -> installed.ReleaseImage:
         raise ValueError("unverified image")
 
     monkeypatch.delenv("DASHBOARD_TOOLS_IMAGE", raising=False)
