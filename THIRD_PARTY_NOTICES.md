@@ -12,12 +12,12 @@ includes or invokes the following third-party software:
 | Pydantic | `pydantic>=2` | MIT |
 | MCP Python SDK | `mcp>=2` | MIT |
 | jsonschema | `jsonschema>=4` | MIT |
-| OpenHands SDK and tools | 1.63.1 (development plugin check) | MIT |
-| TypeScript | 7.1.0-dev.20261120.1 | Apache-2.0 |
+| OpenHands SDK and tools | 1.64.1 (default sdk-check group) | MIT |
+| TypeScript | 7.1.0-dev.20261129.1 | Apache-2.0 |
 | esbuild | 0.28.2 | MIT |
 | Playwright | 1.65.1 | Apache-2.0 |
 | Chromium | Playwright 1.65.1 browser build | BSD-3-Clause and bundled notices |
-| `@types/node` | 26.6.6 | MIT |
+| `@types/node` | 26.6.11 | MIT |
 | `@types/web-bluetooth` | 0.0.22 | MIT |
 | `@types/w3c-web-usb` | 1.0.14 | MIT |
 | Emscripten SDK | 7.0.1, image digest `sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b` | MIT / UIUC |
@@ -50,3 +50,10 @@ only when the matching transport is declared.
 | Rust crate `tauri-build` | 2.7.1 | Apache-2.0 OR MIT; generated scaffold only |
 | Rust crate `tauri-plugin-blec` | 0.18.0 | MIT OR Apache-2.0; generated scaffold only, BLE |
 | Rust crate `tauri-plugin-serialplugin` | 3.0.7 | Apache-2.0 OR MIT; generated scaffold only, serial |
+
+## Workflow security lint tools
+
+- zizmor 1.33.1: MIT; downloaded as the pinned PyPI wheel by workflow lint and
+  run unmodified against `.github/workflows`.
+- actionlint 1.7.12: MIT; downloaded as the pinned release tarball by workflow
+  lint and run unmodified against `.github/workflows`.
