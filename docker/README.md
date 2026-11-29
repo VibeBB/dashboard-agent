@@ -20,12 +20,11 @@ docker buildx build --load \
 ```
 
 The `Publish dashboard images` workflow pushes
-`ghcr.io/vibebb/dashboard-tools:<commit>-tools` and `:latest`, measures the
-published toolchain, and runs both example gates through
-`plugins/dashboard/scripts/dashboard_launcher.py`. It then opens a bot pull
-request that records the immutable image digest in both
-`docker/image-digests.json` and `plugins/dashboard/tools-image.json`. Do not
-edit generated digest-lock values manually.
+`ghcr.io/vibebb/dashboard-tools:<commit>-tools` for candidate verification,
+measures the toolchain, and runs both example gates through
+`plugins/dashboard/scripts/dashboard_launcher.py`. The protected release
+workflow promotes the gated digest. The publisher no longer rewrites
+`docker/image-digests.json` or `plugins/dashboard/tools-image.json`.
 
 When a digest is present, pull and print the locked reference with:
 
@@ -34,9 +33,7 @@ uv run python scripts/pull_locked_image.py --entry dashboard_tools
 uv run python scripts/print_locked_image.py --entry dashboard_tools
 ```
 
-The initial null digest is intentional: the first successful publish writes
-the pin. CI skips the locked-image smoke until that pin exists. Published
-packages must be readable by unauthenticated CI pulls, or the locked-image
+Published packages must be readable by unauthenticated CI pulls, or the locked-image
 workflow must be updated to authenticate before changing package visibility.
 
 The measurement record contains each probe command and its raw output:

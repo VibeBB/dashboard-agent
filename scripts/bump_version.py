@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any, cast
 
-_SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+_SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 _PLUGIN = "plugins/dashboard/.plugin/plugin.json"
 _PROJECT = "pyproject.toml"
 _LOCK = "uv.lock"
@@ -69,6 +69,10 @@ def _read_versions(root: Path, files: list[str]) -> dict[str, str]:
         raise BumpError(f"{_LOCK}: dashboard-agent package entry not found")
     versions[_LOCK] = match.group(2)
     return versions
+
+
+def current_version(root: Path) -> str:
+    return _current_version(_read_versions(root, _version_files(root)))
 
 
 def _parse(version: str) -> tuple[int, int, int]:
@@ -146,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
             print("\n".join([*files, _LOCK]))
             return 0
         current = _current_version(_read_versions(root, files))
-        if args.set_version:
+        if args.set_version is not None:
             new = args.set_version.removeprefix("v")
             if not _SEMVER.fullmatch(new):
                 raise BumpError(f"--set '{new}' is not X.Y.Z")
