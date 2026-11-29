@@ -13,10 +13,12 @@ from typing import Any, cast
 _SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 _PLUGIN = "plugins/dashboard/.plugin/plugin.json"
 _PROJECT = "pyproject.toml"
+_PACKAGE_INIT = "src/dashboard/__init__.py"
 _LOCK = "uv.lock"
 _PLUGIN_PATTERN = re.compile(r'"version":\s*"([^"]+)"')
 _PROJECT_PATTERN = re.compile(r'(?m)^version = "([^"]+)"')
 _SKILL_PATTERN = re.compile(r"(?m)^version: (.+)$")
+_PACKAGE_INIT_PATTERN = re.compile(r'(?m)^__version__ = "([^"]+)"')
 _LOCK_PATTERN = re.compile(r'(?m)^(name = "dashboard-agent"\nversion = )"([^"]+)"')
 
 
@@ -28,7 +30,12 @@ def _version_files(root: Path) -> list[str]:
     skills = sorted((root / "plugins/dashboard/skills").glob("*/SKILL.md"))
     if not skills:
         raise BumpError("plugins/dashboard/skills: no SKILL.md files found")
-    return [_PLUGIN, _PROJECT, *[path.relative_to(root).as_posix() for path in skills]]
+    return [
+        _PLUGIN,
+        _PROJECT,
+        _PACKAGE_INIT,
+        *[path.relative_to(root).as_posix() for path in skills],
+    ]
 
 
 def _pattern(path: str) -> re.Pattern[str]:
@@ -36,6 +43,8 @@ def _pattern(path: str) -> re.Pattern[str]:
         return _PLUGIN_PATTERN
     if path == _PROJECT:
         return _PROJECT_PATTERN
+    if path == _PACKAGE_INIT:
+        return _PACKAGE_INIT_PATTERN
     return _SKILL_PATTERN
 
 
@@ -113,9 +122,14 @@ def _apply(root: Path, files: list[str], new: str) -> None:
             continue
         pattern = _pattern(rel)
         text = path.read_text(encoding="utf-8")
-        updated, count = pattern.subn(
-            f"version: {new}" if rel.endswith("SKILL.md") else f'version = "{new}"', text, count=1
+        replacement = (
+            f"version: {new}"
+            if rel.endswith("SKILL.md")
+            else f'__version__ = "{new}"'
+            if rel == _PACKAGE_INIT
+            else f'version = "{new}"'
         )
+        updated, count = pattern.subn(replacement, text, count=1)
         if count != 1:
             raise BumpError(f"{rel}: version field could not be updated")
         path.write_text(updated, encoding="utf-8")

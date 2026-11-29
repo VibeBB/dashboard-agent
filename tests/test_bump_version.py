@@ -24,6 +24,11 @@ def _make_repo(tmp_path: Path, version: str = "0.1.0") -> Path:
         f'[project]\nname = "dashboard-agent"\nversion = "{version}"\n',
         encoding="utf-8",
     )
+    (tmp_path / "src/dashboard").mkdir(parents=True)
+    (tmp_path / "src/dashboard/__init__.py").write_text(
+        f'__version__ = "{version}"\n',
+        encoding="utf-8",
+    )
     for skill in SKILLS:
         directory = tmp_path / f"plugins/dashboard/skills/{skill}"
         directory.mkdir(parents=True)
@@ -60,6 +65,12 @@ def _versions(root: Path) -> list[str]:
     )
     assert project_version is not None
     versions.append(project_version.group(1))
+    package_version = re.search(
+        r'__version__ = "([^"]+)"',
+        (root / "src/dashboard/__init__.py").read_text(encoding="utf-8"),
+    )
+    assert package_version is not None
+    versions.append(package_version.group(1))
     for path in sorted((root / "plugins/dashboard/skills").glob("*/SKILL.md")):
         skill_version = re.search(
             r"(?m)^version: (.+)$",
@@ -85,7 +96,7 @@ def test_bump(tmp_path: Path, bump: str, expected: str) -> None:
     result = _run("--bump", bump, "--root", str(root))
     assert result.returncode == 0
     assert result.stdout.strip() == expected
-    assert _versions(root) == [expected] * (len(SKILLS) + 3)
+    assert _versions(root) == [expected] * (len(SKILLS) + 4)
 
 
 def test_set_and_github_output(tmp_path: Path) -> None:
@@ -94,7 +105,7 @@ def test_set_and_github_output(tmp_path: Path) -> None:
     result = _run("--set", "2.5.0", "--root", str(root), "--github-output", str(output))
     assert result.returncode == 0
     assert output.read_text(encoding="utf-8") == "version=2.5.0\ntag=v2.5.0\n"
-    assert _versions(root) == ["2.5.0"] * (len(SKILLS) + 3)
+    assert _versions(root) == ["2.5.0"] * (len(SKILLS) + 4)
 
 
 def test_set_rejects_lower_version(tmp_path: Path) -> None:
@@ -102,7 +113,7 @@ def test_set_rejects_lower_version(tmp_path: Path) -> None:
     result = _run("--set", "0.1.0", "--root", str(root))
     assert result.returncode == 1
     assert "must be greater than" in result.stderr
-    assert _versions(root) == ["0.1.0"] * (len(SKILLS) + 3)
+    assert _versions(root) == ["0.1.0"] * (len(SKILLS) + 4)
 
 
 def test_inconsistent_version_files_are_rejected(tmp_path: Path) -> None:
