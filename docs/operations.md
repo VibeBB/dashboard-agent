@@ -13,9 +13,12 @@ administrator bypass disabled, and exactly one deployment policy: tag
 3. After CI and installation smoke pass, approve the `production` deployment.
    Publication rechecks the policy and the exact digest, refuses an existing
    Release (including a draft), and never creates or moves the Git tag.
-4. Install from that Git tag as before. The launcher needs a recent GitHub CLI
-   (`gh`) and network access to verify the per-version Release metadata and
-   resolve the immutable `dashboard-tools` digest. The development lock is not a
+4. Install from that Git tag as before. The launcher needs GitHub CLI
+   (`gh`) with `gh attestation verify` and its `--bundle`, `--source-ref`,
+   `--source-digest`, `--signer-workflow`, `--signer-digest`, and
+   `--deny-self-hosted-runners` options. It uses network access to verify the
+   per-version Release metadata and resolve the immutable `dashboard-tools`
+   digest. The development lock is not a
    fallback for tags that require versioned metadata.
 
 Default-branch installs and legacy releases can use the checked-in lock
