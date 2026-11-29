@@ -8,16 +8,16 @@ includes or invokes the following third-party software:
 | Debian 13 (`debian:13-slim`) | `sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f` | Debian packages; see Debian copyright files |
 | Node.js | 26.13.1 upstream tarball (`node-v26.13.1-linux-x64.tar.xz`), sha256-verified at build (`NODE_VERSION`/`NODE_SHA256` args) | MIT |
 | CPython | 3.14, installed by pinned uv | PSF-2.0 |
-| uv | 0.13.9, index digest `sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d` | MIT / Apache-2.0 |
+| uv | 0.13.10, index digest `sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f` | MIT / Apache-2.0 |
 | Pydantic | `pydantic>=2` | MIT |
 | MCP Python SDK | `mcp>=2` | MIT |
 | jsonschema | `jsonschema>=4` | MIT |
-| OpenHands SDK and tools | 1.63.1 (development plugin check) | MIT |
-| TypeScript | 7.1.0-dev.20261120.1 | Apache-2.0 |
+| OpenHands SDK and tools | 1.64.1 (default sdk-check group) | MIT |
+| TypeScript | 7.1.0-dev.20261129.1 | Apache-2.0 |
 | esbuild | 0.28.2 | MIT |
 | Playwright | 1.65.1 | Apache-2.0 |
 | Chromium | Playwright 1.65.1 browser build | BSD-3-Clause and bundled notices |
-| `@types/node` | 26.6.6 | MIT |
+| `@types/node` | 26.6.11 | MIT |
 | `@types/web-bluetooth` | 0.0.22 | MIT |
 | `@types/w3c-web-usb` | 1.0.14 | MIT |
 | Emscripten SDK | 7.0.1, image digest `sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b` | MIT / UIUC |
@@ -50,3 +50,10 @@ only when the matching transport is declared.
 | Rust crate `tauri-build` | 2.7.1 | Apache-2.0 OR MIT; generated scaffold only |
 | Rust crate `tauri-plugin-blec` | 0.18.0 | MIT OR Apache-2.0; generated scaffold only, BLE |
 | Rust crate `tauri-plugin-serialplugin` | 3.0.7 | Apache-2.0 OR MIT; generated scaffold only, serial |
+
+## Workflow security lint tools
+
+- zizmor 1.33.1: MIT; downloaded as the pinned PyPI wheel by workflow lint and
+  run unmodified against `.github/workflows`.
+- actionlint 1.7.12: MIT; downloaded as the pinned release tarball by workflow
+  lint and run unmodified against `.github/workflows`.
