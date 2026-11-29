@@ -1,12 +1,12 @@
 {
   "dashboard_tools": {
-    "attestation": "https://github.com/VibeBB/dashboard-agent/attestations/70662237",
-    "digest": "sha256:71e92b0d4979d9718511125fe052716ed5b5e5257577a2057f9bf9c376b11981",
+    "attestation": "https://github.com/VibeBB/dashboard-agent/attestations/73592977",
+    "digest": "sha256:3b38d5538af8a60e64ddd9a9b2a736e99cc476dacdc885617968f2caf2a6ad54",
     "dockerfile": "docker/dashboard-tools.Dockerfile",
     "image": "ghcr.io/vibebb/dashboard-tools",
-    "published_at": "2026-11-22T02:32:05Z",
-    "sbom_attestation": "https://github.com/VibeBB/dashboard-agent/attestations/70662719",
-    "tag": "1010b1a773c254d2ccda06cd3b1fd70101922cf5-tools",
+    "published_at": "2026-11-29T02:33:12Z",
+    "sbom_attestation": "https://github.com/VibeBB/dashboard-agent/attestations/73593664",
+    "tag": "c7e818baa72ebab3843a1c6ba9fff51aae7711ce-tools",
     "tools": {
       "chromium": "159.0.8154.6",
       "dashboard_agent": "1.0.0",
@@ -19,6 +19,6 @@
       "typescript": "Version 7.1.0-dev.20261120.1",
       "uv": "uv 0.13.9 (x86_64-unknown-linux-musl)"
     },
-    "workflow_run": "https://github.com/VibeBB/dashboard-agent/actions/runs/44975528224"
+    "workflow_run": "https://github.com/VibeBB/dashboard-agent/actions/runs/46215155771"
   }
 }
