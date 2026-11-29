@@ -1,7 +1,7 @@
 ---
 name: dashboard-sibling-cooperation
 description: Exchange pinned protocol and change-request artifacts with sibling agents.
-version: 1.0.0
+version: 1.2.0
 license: BSD-3-Clause
 triggers:
   - firmware handoff
