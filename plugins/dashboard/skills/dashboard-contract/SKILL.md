@@ -1,7 +1,7 @@
 ---
 name: dashboard-contract
 description: Author and validate dashboard JSON contracts and their typed protocol.
-version: 1.0.0
+version: 1.2.0
 license: BSD-3-Clause
 triggers:
   - dashboard contract
