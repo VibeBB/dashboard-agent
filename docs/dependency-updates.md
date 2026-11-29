@@ -47,6 +47,15 @@ uv run python scripts/check_dependency_updates.py \
 
 Review the complete upstream changelog before accepting a version update.
 
+## 2026-11-29 update (sdk 1.64.1, uv 0.13.10, zizmor 1.33.1, codeql v4.39.5)
+
+sdk/tools `==1.63.1` -> `==1.64.1`, uv `==0.13.9` -> `==0.13.10`,
+zizmor `1.32.0` -> `1.33.1`, codeql-action v4.39.4 -> v4.39.5,
+anchore/sbom-action v0.24.3 -> v0.24.4 where used. Python lockfiles were
+regenerated with current transitive versions. Repo-specific updates: npm @types/node 26.6.6 -> 26.6.11; TypeScript nightly 7.1.0-dev.20261120.1 -> 7.1.0-dev.20261129.1.
+Full changelog review:
+[SDK v1.64.1 feature evaluation](research/sdk-v1.64.1-feature-evaluation.md).
+
 ## 2026-11-21 update (sdk 1.63.1, uv 0.13.9, actions v5.0.1/v2.6.0/v4.39.4/v2.23.0/v10.4.0)
 
 | Component | From -> to | Changelog review decision |

@@ -8,7 +8,7 @@ includes or invokes the following third-party software:
 | Debian 13 (`debian:13-slim`) | `sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f` | Debian packages; see Debian copyright files |
 | Node.js | 26.13.1 upstream tarball (`node-v26.13.1-linux-x64.tar.xz`), sha256-verified at build (`NODE_VERSION`/`NODE_SHA256` args) | MIT |
 | CPython | 3.14, installed by pinned uv | PSF-2.0 |
-| uv | 0.13.9, index digest `sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d` | MIT / Apache-2.0 |
+| uv | 0.13.10, index digest `sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f` | MIT / Apache-2.0 |
 | Pydantic | `pydantic>=2` | MIT |
 | MCP Python SDK | `mcp>=2` | MIT |
 | jsonschema | `jsonschema>=4` | MIT |
