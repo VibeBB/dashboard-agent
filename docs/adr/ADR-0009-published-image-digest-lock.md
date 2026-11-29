@@ -3,6 +3,9 @@
 - Status: accepted
 - Date: 2026-10-01
 
+This ADR records the original publishing design. For current release and
+development-lock procedures, see [Operations](../operations.md).
+
 ## Context
 
 Dashboard gates depend on a container with pinned Python, Node, Chromium,
