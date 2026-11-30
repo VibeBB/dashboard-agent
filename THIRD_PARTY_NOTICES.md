@@ -12,7 +12,7 @@ includes or invokes the following third-party software:
 | Pydantic | `pydantic>=2` | MIT |
 | MCP Python SDK | `mcp>=2` | MIT |
 | jsonschema | `jsonschema>=4` | MIT |
-| OpenHands SDK and tools | 1.64.1 (default sdk-check group) | MIT |
+| OpenHands SDK and tools | 1.65.0 (default sdk-check group) | MIT |
 | TypeScript | 7.1.0-dev.20261129.1 | Apache-2.0 |
 | esbuild | 0.28.2 | MIT |
 | Playwright | 1.65.1 | Apache-2.0 |

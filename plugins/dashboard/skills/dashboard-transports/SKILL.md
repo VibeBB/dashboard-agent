@@ -1,7 +1,7 @@
 ---
 name: dashboard-transports
 description: Configure browser hardware and network transports safely.
-version: 1.2.0
+version: 1.2.1
 license: BSD-3-Clause
 triggers:
   - Web Bluetooth
