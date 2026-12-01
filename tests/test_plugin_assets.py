@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.dashboard.hooks.scripts.protect_generated import is_protected
+from plugins.dashboard.hooks.scripts.protect_generated import _terminal_target, is_protected
 from plugins.dashboard.hooks.scripts.safety_rail import evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,10 +75,12 @@ def test_generated_artifacts_are_protected() -> None:
     assert not is_protected("examples/smart-kettle/smart-kettle.dash.json")
     assert not is_protected("observations/wire/records-status.json")
     assert not is_protected("other/example.ux-response.json")
+    assert is_protected("out/wire/index.html")
     assert not is_protected("out/beacon/beacon.cmf.md")
     assert not is_protected("out/beacon/ux-report.json")
     assert not is_protected("out/circuit/board.kicad_sch")
     assert not is_protected("wire/out/design-report.json")
+    assert _terminal_target("mkdir -p out/beacon") is None
 
 
 def test_liaison_responses_are_protected_only_in_liaison_directories() -> None:

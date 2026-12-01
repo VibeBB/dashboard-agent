@@ -75,6 +75,11 @@ SISTER_ARTIFACT_SUFFIXES = (
     ".drawio",
     ".drawio.svg",
     ".drawio_lint.json",
+    ".kicad_sch",
+    ".kicad_pcb",
+    ".kicad_pro",
+    ".kicad_sym",
+    ".kicad_mod",
 )
 
 
@@ -85,8 +90,6 @@ def _is_sister_output(parts: list[str], name: str) -> bool:
         if part != "out":
             continue
         if index > 0 and parts[index - 1] in SISTER_DOMAINS:
-            return True
-        if index + 1 < len(parts) and parts[index + 1] in SISTER_DOMAINS:
             return True
     return False
 
@@ -137,7 +140,7 @@ def _terminal_target(command: str) -> str | None:
             target = tokens[-1]
             if is_protected(target):
                 return target
-        if name in {"tee", "touch", "rm", "mkdir", "truncate"}:
+        if name in {"tee", "touch", "rm", "truncate"}:
             for operand in tokens[index + 1 :]:
                 if not operand.startswith("-") and is_protected(operand):
                     return operand
