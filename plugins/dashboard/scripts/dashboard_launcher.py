@@ -245,6 +245,7 @@ def _docker(image: str, source: Path | None, command: list[str]) -> list[str]:
         "docker",
         "run",
         "--rm",
+        "--init",
         "-i",
         "--network",
         ISOLATED_NETWORK,
