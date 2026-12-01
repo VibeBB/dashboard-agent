@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
-from plugins.dashboard.hooks.scripts.protect_generated import _terminal_target, is_protected
+from plugins.dashboard.hooks.scripts.protect_generated import is_protected
 from plugins.dashboard.hooks.scripts.safety_rail import evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +82,17 @@ def test_generated_artifacts_are_protected() -> None:
     assert not is_protected("out/beacon/ux-report.json")
     assert not is_protected("out/circuit/board.kicad_sch")
     assert not is_protected("wire/out/design-report.json")
-    assert _terminal_target("mkdir -p out/beacon") is None
+    assert not is_protected("wire/out/bom.csv")
+    mkdir_result = subprocess.run(
+        [sys.executable, str(PLUGIN / "hooks/scripts/protect_generated.py")],
+        input=json.dumps(
+            {"tool_name": "terminal", "tool_input": {"command": "mkdir -p out/beacon"}}
+        ),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert mkdir_result.returncode == 0
 
 
 def test_liaison_responses_are_protected_only_in_liaison_directories() -> None:
