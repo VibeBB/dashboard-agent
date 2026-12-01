@@ -958,6 +958,8 @@ _NODE_INDEX_URL = "https://nodejs.org/dist/index.json"
 _NODE_ARG = re.compile(r"^ARG\s+NODE_VERSION=(\S+)", re.M)
 _UNDICI_PACKUMENT_URL = "https://registry.npmjs.org/undici"
 _UNDICI_ARG = re.compile(r"^ARG\s+UNDICI_VERSION=(\S+)", re.M)
+_CROSS_SPAWN_PACKUMENT_URL = "https://registry.npmjs.org/cross-spawn"
+_CROSS_SPAWN_ARG = re.compile(r"^ARG\s+CROSS_SPAWN_VERSION=(\S+)", re.M)
 
 
 def _dict_get(payload: object, key: str) -> Any:
@@ -1088,6 +1090,43 @@ def check_bundled_undici(
     return statuses
 
 
+def check_bundled_cross_spawn(
+    repo_root: Path,
+    *,
+    fetch_json: FetchJson = _default_fetch_json,
+) -> list[DependencyStatus]:
+    """Track the Dockerfile CROSS_SPAWN_VERSION swap pin against npmjs.com."""
+    source = "docker/"
+    pin = ""
+    for dockerfile in sorted((repo_root / "docker").glob("*.Dockerfile")):
+        match = _CROSS_SPAWN_ARG.search(dockerfile.read_text(encoding="utf-8"))
+        if match is not None:
+            pin = match.group(1)
+            source = str(dockerfile.relative_to(repo_root))
+            break
+    if not pin:
+        return []
+
+    latest = ""
+    try:
+        packument = fetch_json(_CROSS_SPAWN_PACKUMENT_URL)
+        latest = _latest_in_major(packument, pin.split(".")[0])
+    except (OSError, ValueError, AttributeError):
+        latest = ""
+    return [
+        DependencyStatus(
+            "bundled",
+            "cross-spawn",
+            pin,
+            latest or "?",
+            source,
+            bool(latest) and latest != pin,
+            ("" if latest else "fetch failed"),
+            fetch_failed=not latest,
+        )
+    ]
+
+
 def _pkg_version_tuple(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
@@ -1126,6 +1165,7 @@ def check_dependency_updates(
         *check_docker_args(root, list_remote_tags=cached_tags),
         *check_docker_npm_pins(root, fetch_json),
         *check_bundled_undici(root, fetch_json=fetch_json),
+        *check_bundled_cross_spawn(root, fetch_json=fetch_json),
     ]
 
 
