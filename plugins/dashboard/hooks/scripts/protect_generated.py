@@ -38,6 +38,62 @@ def _is_tauri_generated_state(parts: list[str]) -> bool:
     return False
 
 
+SISTER_DOMAINS = frozenset(
+    {
+        "ux",
+        "circuit",
+        "mech",
+        "wire",
+        "fpga",
+        "firmware",
+        "sim",
+        "prodeng",
+        "doc",
+        "bard",
+    }
+)
+SISTER_ARTIFACT_NAMES = frozenset(
+    {
+        "ux-report.json",
+        "ux-report.md",
+        "sim-report.json",
+        "sim-report.md",
+        "prodeng-report.json",
+        "prodeng-report.md",
+        "design-report.json",
+        "design-report.md",
+    }
+)
+SISTER_ARTIFACT_SUFFIXES = (
+    ".cmf.md",
+    ".puml",
+    ".mmd",
+    ".scxml",
+    ".xstate.json",
+    ".odi.csv",
+    ".stories.json",
+    ".drawio",
+    ".drawio.svg",
+    ".drawio_lint.json",
+    ".kicad_sch",
+    ".kicad_pcb",
+    ".kicad_pro",
+    ".kicad_sym",
+    ".kicad_mod",
+)
+
+
+def _is_sister_output(parts: list[str], name: str) -> bool:
+    if name in SISTER_ARTIFACT_NAMES or name.endswith(SISTER_ARTIFACT_SUFFIXES):
+        return True
+    for index, part in enumerate(parts):
+        if part != "out":
+            continue
+        if index > 0 and parts[index - 1] in SISTER_DOMAINS:
+            return True
+    return False
+
+
 def is_protected(value: str) -> bool:
     normalized = value.replace("\\", "/").lower().split("#", 1)[0]
     parts = [part for part in normalized.split("/") if part not in ("", ".")]
@@ -45,7 +101,7 @@ def is_protected(value: str) -> bool:
     if _is_tauri_generated_state(parts):
         return False
     return (
-        "out" in parts
+        ("out" in parts and not _is_sister_output(parts, name))
         or name == "dash-manifest.json"
         or (name.endswith(".dash-protocol.h") or name.endswith(".dash-protocol.json"))
         or name.endswith(".dash-report.json")
@@ -84,7 +140,7 @@ def _terminal_target(command: str) -> str | None:
             target = tokens[-1]
             if is_protected(target):
                 return target
-        if name in {"tee", "touch", "rm", "mkdir", "truncate"}:
+        if name in {"tee", "touch", "rm", "truncate"}:
             for operand in tokens[index + 1 :]:
                 if not operand.startswith("-") and is_protected(operand):
                     return operand
