@@ -11,6 +11,7 @@ from scripts.check_dependency_updates import (
     DependencyDeferral,
     DependencyStatus,
     apply_deferrals,
+    check_bundled_cross_spawn,
     check_bundled_undici,
     check_dependency_updates,
     check_git_clones,
@@ -492,6 +493,22 @@ def test_check_bundled_undici_reports_required_swap(tmp_path: Path):
     assert not bundled.outdated
     assert "still required" in bundled.note
     assert not by_name["undici"].outdated
+
+
+def test_check_bundled_cross_spawn_tracks_pin(tmp_path: Path):
+    (tmp_path / "docker").mkdir()
+    (tmp_path / "docker" / "tools.Dockerfile").write_text(
+        "FROM scratch\nARG CROSS_SPAWN_VERSION=7.1.0\n", encoding="utf-8"
+    )
+    statuses = check_bundled_cross_spawn(
+        tmp_path,
+        fetch_json=lambda _url: {"versions": {"7.0.6": {}, "7.1.0": {}, "7.2.0": {}, "8.0.0": {}}},
+    )
+    assert len(statuses) == 1
+    assert statuses[0].name == "cross-spawn"
+    assert statuses[0].current == "7.1.0"
+    assert statuses[0].latest == "7.2.0"
+    assert statuses[0].outdated
 
 
 def test_check_bundled_undici_resolves_npm_via_node_index(tmp_path: Path):
