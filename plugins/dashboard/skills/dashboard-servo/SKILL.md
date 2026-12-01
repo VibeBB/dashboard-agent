@@ -1,7 +1,7 @@
 ---
 name: dashboard-servo
 description: Run the Servo WebDriver smoke test without weakening its assertions.
-version: 1.2.1
+version: 1.2.2
 license: BSD-3-Clause
 triggers:
   - Servo

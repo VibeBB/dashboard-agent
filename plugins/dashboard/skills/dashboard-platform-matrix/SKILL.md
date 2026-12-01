@@ -1,7 +1,7 @@
 ---
 name: dashboard-platform-matrix
 description: Select browser routes and acknowledge support caveats.
-version: 1.2.1
+version: 1.2.2
 license: BSD-3-Clause
 triggers:
   - platform support
