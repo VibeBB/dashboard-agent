@@ -73,6 +73,8 @@ def is_protected(value: str, root: Path | None = None) -> bool:
         return True
     if _is_tauri_generated_state(parts):
         return False
+    if (path == root or root in path.parents) and (path / "dash-manifest.json").is_file():
+        return True
     dashboard_output = False
     for parent in path.parents:
         if parent != root and root not in parent.parents:

@@ -156,6 +156,14 @@ def test_generated_guard_respects_read_only_editor_command_with_optional_fields(
         assert result.returncode == expected, result.stderr
 
 
+def test_generated_app_directory_is_protected(tmp_path: Path) -> None:
+    app = tmp_path / "out/app"
+    app.mkdir(parents=True)
+    (app / "dash-manifest.json").write_text('{"files": {}}', encoding="utf-8")
+    assert is_protected("out/app", tmp_path)
+    assert not is_protected("out/sister", tmp_path)
+
+
 def test_tauri_generated_platform_projects_are_user_owned(tmp_path: Path) -> None:
     app = tmp_path / "examples/smart-kettle/out/smart-kettle"
     app.mkdir(parents=True)
