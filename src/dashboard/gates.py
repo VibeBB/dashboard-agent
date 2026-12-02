@@ -151,7 +151,9 @@ def _duplicates(values: list[str]) -> list[str]:
     return sorted({value for value in values if values.count(value) > 1})
 
 
-def check_contract(contract: DashboardContract, contract_path: Path) -> list[Check]:
+def check_contract(
+    contract: DashboardContract, contract_path: Path, root: Path | None = None
+) -> list[Check]:
     messages = contract.protocol.messages
     transports = contract.transports
     message_by_name = {item.name: item for item in messages}
@@ -481,7 +483,9 @@ def check_contract(contract: DashboardContract, contract_path: Path) -> list[Che
             import_problems.append(f"{item.path}: sha256 mismatch")
         elif sidecar_path(path).is_file():
             # Authored sister contracts carry no sidecar; generated projections do.
-            status, detail = check_envelope(path, item.from_system, workspace_root(), item.sha256)
+            status, detail = check_envelope(
+                path, item.from_system, root or workspace_root(), item.sha256
+            )
             if status != "pass":
                 import_problems.append(f"{item.path}: provenance {status}: {detail}")
     checks.append(_check("imports.sha256", import_problems))
@@ -513,7 +517,7 @@ def check_contract(contract: DashboardContract, contract_path: Path) -> list[Che
     if contract.factory is None:
         checks.append(Check(id="factory.spec", status="not_applicable", detail="no factory view"))
     else:
-        checks.append(_check("factory.spec", load_factory(contract, contract_path)[1]))
+        checks.append(_check("factory.spec", load_factory(contract, contract_path, root=root)[1]))
 
     webmcp_tools = definitions(contract)
     if contract.webmcp is None:
@@ -741,7 +745,9 @@ def _run_full(contract_path: Path, out_dir: Path, contract: DashboardContract) -
     return checks
 
 
-def run_gates(contract_path: Path, out_dir: Path, *, full: bool = False) -> GateReport:
+def run_gates(
+    contract_path: Path, out_dir: Path, *, full: bool = False, root: Path | None = None
+) -> GateReport:
     path = contract_path.resolve()
     try:
         contract = load_contract(path)
@@ -754,7 +760,7 @@ def run_gates(contract_path: Path, out_dir: Path, *, full: bool = False) -> Gate
             checks=[Check(id="contract.schema", status=FAIL, detail=str(exc))],
         )
     checks = [Check(id="contract.schema", status=PASS, detail="contract loaded")]
-    checks.extend(check_contract(contract, path))
+    checks.extend(check_contract(contract, path, root))
     if full:
         checks.extend(_run_full(path, out_dir, contract))
     return GateReport(

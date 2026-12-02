@@ -96,7 +96,9 @@ def test_image_payloads_bind_images_to_vision_reviews(
             ],
         )
 
-    def fake_run_gates(_contract_path: Path, _out: Path, *, full: bool) -> GateReport:
+    def fake_run_gates(
+        _contract_path: Path, _out: Path, *, full: bool, root: Path | None = None
+    ) -> GateReport:
         return GateReport(
             design=contract.name,
             scope="full" if full else "static",

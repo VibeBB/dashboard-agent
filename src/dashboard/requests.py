@@ -87,8 +87,9 @@ def write_request(
     rationale: str,
     failing_checks: list[str],
     decision_refs: list[str],
+    root: Path | None = None,
 ) -> tuple[DashboardRequest, Path]:
-    base = workspace_root()
+    base = root or workspace_root()
     contract_path = workspace_path(contract_path, base)
     contract = load_contract(contract_path)
     inputs = [
