@@ -56,7 +56,18 @@ def test_plugin_assets_have_expected_manifest_and_entry_points() -> None:
     }
 
 
-def test_generated_artifacts_are_protected() -> None:
+def test_generated_artifacts_are_protected(tmp_path: Path) -> None:
+    app = tmp_path / "examples/smart-kettle/out/smart-kettle"
+    app.mkdir(parents=True)
+    (app / "dash-manifest.json").write_text('{"files":{"index.html":"hash"}}', encoding="utf-8")
+    rendered = tmp_path / "out/smart-kettle"
+    rendered.mkdir(parents=True)
+    (rendered / "dash-manifest.json").touch()
+    liaison = tmp_path / "liaison"
+    liaison.mkdir()
+    (liaison / "example.ux-request.json").write_text(
+        '{"target_agent": "dashboard"}', encoding="utf-8"
+    )
     for path in (
         "examples/smart-kettle/out/smart-kettle/index.html",
         "out/smart-kettle.screens/desktop.png",
@@ -73,11 +84,12 @@ def test_generated_artifacts_are_protected() -> None:
         "liaison/example.ux-response.json",
         "intake/attachments/manifest.jsonl",
     ):
-        assert is_protected(path)
+        assert is_protected(path, tmp_path)
     assert not is_protected("examples/smart-kettle/smart-kettle.dash.json")
     assert not is_protected("observations/wire/records-status.json")
     assert not is_protected("other/example.ux-response.json")
-    assert is_protected("out/wire/index.html")
+    assert not is_protected("out/wire/index.html")
+    assert not is_protected("examples/smart-kettle/out/smart-kettle/bom.csv", tmp_path)
     assert not is_protected("out/beacon/beacon.cmf.md")
     assert not is_protected("out/beacon/ux-report.json")
     assert not is_protected("out/circuit/board.kicad_sch")
@@ -95,19 +107,73 @@ def test_generated_artifacts_are_protected() -> None:
     assert mkdir_result.returncode == 0
 
 
-def test_liaison_responses_are_protected_only_in_liaison_directories() -> None:
-    assert is_protected("liaison/request-id.ux-response.json")
-    assert is_protected("nested/liaison/request-id.ux-response.json")
-    assert not is_protected("requests/request-id.ux-response.json")
+def test_liaison_responses_are_protected_only_in_liaison_directories(tmp_path: Path) -> None:
+    for folder in ("liaison", "nested/liaison", "requests"):
+        directory = tmp_path / folder
+        directory.mkdir(parents=True)
+        (directory / "request-id.ux-request.json").write_text(
+            '{"target_agent": "dashboard"}', encoding="utf-8"
+        )
+        assert is_protected(f"{folder}/request-id.ux-response.json", tmp_path) == (
+            directory.name == "liaison"
+        )
 
 
-def test_tauri_generated_platform_projects_are_user_owned() -> None:
-    assert not is_protected(
-        "examples/smart-kettle/out/smart-kettle/tauri/src-tauri/gen/android/device_filter.xml"
+def test_generated_guard_respects_read_only_editor_command_with_optional_fields(
+    tmp_path: Path,
+) -> None:
+    liaison = tmp_path / "liaison"
+    liaison.mkdir()
+    for owner in ("dashboard", "mech"):
+        (liaison / f"beacon-{owner}.ux-request.json").write_text(
+            json.dumps({"target_agent": owner}), encoding="utf-8"
+        )
+    for owner, action, expected in (
+        ("dashboard", "view", 0),
+        ("dashboard", "undo_edit", 0),
+        ("dashboard", "str_replace", 2),
+        ("mech", "view", 0),
+        ("mech", "read", 0),
+        ("mech", "str_replace", 0),
+    ):
+        result = subprocess.run(
+            [sys.executable, str(PLUGIN / "hooks/scripts/protect_generated.py")],
+            input=json.dumps(
+                {
+                    "working_dir": str(tmp_path),
+                    "tool_name": "file_editor",
+                    "tool_input": {
+                        "command": action,
+                        "path": f"liaison/beacon-{owner}.ux-response.json",
+                        "new_str": None,
+                    },
+                }
+            ),
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == expected, result.stderr
+
+
+def test_tauri_generated_platform_projects_are_user_owned(tmp_path: Path) -> None:
+    app = tmp_path / "examples/smart-kettle/out/smart-kettle"
+    app.mkdir(parents=True)
+    (app / "dash-manifest.json").write_text(
+        '{"files":{"tauri/src-tauri/Cargo.toml":"hash"}}', encoding="utf-8"
     )
-    assert is_protected("examples/smart-kettle/out/smart-kettle/tauri/src-tauri/Cargo.toml")
+    assert not is_protected(
+        "examples/smart-kettle/out/smart-kettle/tauri/src-tauri/gen/android/device_filter.xml",
+        tmp_path,
+    )
     assert is_protected(
-        "examples/smart-kettle/out/smart-kettle/tauri/src-tauri/gen/../../Cargo.toml"
+        "examples/smart-kettle/out/smart-kettle/tauri/src-tauri/Cargo.toml", tmp_path
+    )
+    assert is_protected(
+        "examples/smart-kettle/out/smart-kettle/tauri/src-tauri/gen/../Cargo.toml", tmp_path
+    )
+    assert not is_protected(
+        "examples/smart-kettle/out/smart-kettle/tauri/src-tauri/gen/../../Cargo.toml", tmp_path
     )
 
 

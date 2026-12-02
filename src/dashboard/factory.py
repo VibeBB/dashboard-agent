@@ -10,13 +10,13 @@ from typing import cast
 from ._envelope import check_envelope
 from .contract import DashboardContract
 from .interchange import sha256_file
-from .workspace import workspace_root
+from .workspace import workspace_path, workspace_root
 
 BAUD = re.compile(r"(\d+)\s*baud")
 
 
 def load_factory(
-    contract: DashboardContract, contract_path: Path
+    contract: DashboardContract, contract_path: Path, *, root: Path | None = None
 ) -> tuple[dict[str, object] | None, list[str]]:
     """Return the runtime factory config, or the problems that make it unusable."""
     config = contract.factory
@@ -25,11 +25,16 @@ def load_factory(
     path = Path(config.spec)
     if not path.is_absolute():
         path = contract_path.resolve().parent / path
+    if root is not None:
+        try:
+            path = workspace_path(path, root)
+        except ValueError as exc:
+            return None, [str(exc)]
     if not path.is_file():
         return None, [f"{config.spec}: file not found"]
     if sha256_file(path) != config.spec_sha256:
         return None, [f"{config.spec}: sha256 mismatch"]
-    status, detail = check_envelope(path, "prodeng", workspace_root(), config.spec_sha256)
+    status, detail = check_envelope(path, "prodeng", root or workspace_root(), config.spec_sha256)
     if status != "pass":
         return None, [f"{config.spec}: provenance {status}: {detail}"]
     try:

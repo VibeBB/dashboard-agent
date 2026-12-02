@@ -28,7 +28,7 @@ from .records import (
     StageImpressionInput,
     VisionReviewInput,
 )
-from .workspace import workspace_path
+from .workspace import reject_symlinks, selected_workspace, workspace_path, workspace_schema
 
 _CONTRACT = {"contract_path": {"type": "string"}}
 _OUT = {"out_dir": {"type": "string"}}
@@ -201,12 +201,20 @@ TOOLS: dict[str, tuple[str, dict[str, object], bool]] = {
 }
 
 
+_WORKSPACE_TOOLS = {
+    name
+    for name, (_, schema, _) in TOOLS.items()
+    if name.startswith(("dashboard_ux_", "dashboard_record"))
+    or "out_dir" in cast(Mapping[str, object], schema["properties"])
+}
+
+
 def tool_specs() -> list[types.Tool]:
     return [
         types.Tool(
             name=name,
             description=description,
-            input_schema=schema,
+            input_schema=workspace_schema(schema) if name in _WORKSPACE_TOOLS else schema,
             annotations=types.ToolAnnotations(read_only_hint=read_only),
         )
         for name, (description, schema, read_only) in TOOLS.items()
@@ -226,13 +234,13 @@ def _string(arguments: dict[str, object], key: str) -> str:
     return value
 
 
-def _path(arguments: dict[str, object], key: str) -> Path | None:
+def _path(arguments: dict[str, object], key: str, root: Path | None = None) -> Path | None:
     value = arguments.get(key)
     if value is None:
         return None
     if not isinstance(value, str) or not value:
         raise ValueError(f"{key} must be a non-empty path")
-    return workspace_path(value)
+    return workspace_path(value, root)
 
 
 def _strings(arguments: dict[str, object], key: str) -> list[str]:
@@ -246,6 +254,21 @@ def _strings(arguments: dict[str, object], key: str) -> list[str]:
 
 
 def dispatch(name: str, arguments: dict[str, object]) -> service.Json:
+    root = None
+    if name in _WORKSPACE_TOOLS:
+        arguments = arguments.copy()
+        root = selected_workspace(arguments.pop("workspace", None))
+
+    def contract_path() -> Path:
+        return workspace_path(_string(arguments, "contract_path"), root)
+
+    def output_dir() -> Path:
+        path = _path(arguments, "out_dir", root)
+        if path is None:
+            path = workspace_path(contract_path().parent / "out", root)
+        reject_symlinks(path)
+        return path
+
     handlers: dict[str, Callable[[], service.Json]] = {
         "dashboard_doctor": service.doctor_payload,
         "dashboard_matrix": service.matrix_payload,
@@ -253,55 +276,65 @@ def dispatch(name: str, arguments: dict[str, object]) -> service.Json:
             workspace_path(_string(arguments, "contract_path"))
         ),
         "dashboard_generate": lambda: service.generate_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
+            root=root,
         ),
         "dashboard_check": lambda: service.gates_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
             full=False,
+            root=root,
         ),
         "dashboard_gates": lambda: service.gates_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
             full=True,
+            root=root,
         ),
         "dashboard_smoke": lambda: service.smoke_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
         ),
         "dashboard_screenshot": lambda: service.screenshot_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
         ),
         "dashboard_protocol_export": lambda: service.protocol_export_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
         ),
         "dashboard_request": lambda: service.request_payload(
-            workspace_path(_string(arguments, "contract_path")),
-            _path(arguments, "out_dir"),
+            contract_path(),
+            output_dir(),
             target=_string(arguments, "target"),
             risk=_string(arguments, "risk"),
             change=_string(arguments, "change"),
             rationale=_string(arguments, "rationale"),
             failing_checks=_strings(arguments, "failing_checks"),
             decision_refs=_strings(arguments, "decision_refs"),
+            root=root,
         ),
-        "dashboard_ux_inbox": lambda: service.ux_inbox_payload(_path(arguments, "liaison_dir")),
-        "dashboard_ux_respond": lambda: service.ux_respond_payload(arguments),
-        "dashboard_record_decision": lambda: service.record_payload("decision", arguments),
-        "dashboard_record_impression": lambda: service.record_payload("impression", arguments),
+        "dashboard_ux_inbox": lambda: service.ux_inbox_payload(
+            _path(arguments, "liaison_dir", root), root
+        ),
+        "dashboard_ux_respond": lambda: service.ux_respond_payload(arguments, root),
+        "dashboard_record_decision": lambda: service.record_payload("decision", arguments, root),
+        "dashboard_record_impression": lambda: service.record_payload(
+            "impression", arguments, root
+        ),
         "dashboard_record_vision_review": lambda: service.record_payload(
-            "vision-review", arguments
+            "vision-review", arguments, root
         ),
-        "dashboard_record_reconcile": lambda: service.record_payload("reconcile", arguments),
-        "dashboard_record_insight": lambda: service.record_payload("insight", arguments),
-        "dashboard_record_song_receipt": lambda: service.record_payload("song-receipt", arguments),
-        "dashboard_record_read": lambda: service.record_payload("read", arguments),
-        "dashboard_records_status": service.records_status_payload,
-        "dashboard_records_digest": service.records_digest_payload,
-        "dashboard_records_search": lambda: service.records_search_payload(arguments),
+        "dashboard_record_reconcile": lambda: service.record_payload("reconcile", arguments, root),
+        "dashboard_record_insight": lambda: service.record_payload("insight", arguments, root),
+        "dashboard_record_song_receipt": lambda: service.record_payload(
+            "song-receipt", arguments, root
+        ),
+        "dashboard_record_read": lambda: service.record_payload("read", arguments, root),
+        "dashboard_records_status": lambda: service.records_status_payload(root),
+        "dashboard_records_digest": lambda: service.records_digest_payload(root),
+        "dashboard_records_search": lambda: service.records_search_payload(arguments, root),
     }
     handler = handlers.get(name)
     if handler is None:

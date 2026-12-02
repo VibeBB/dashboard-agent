@@ -583,7 +583,9 @@ def _html(contract: DashboardContract) -> str:
     )
 
 
-def generate(contract_path: Path, out_root: Path) -> tuple[Path, list[Path]]:
+def generate(
+    contract_path: Path, out_root: Path, *, root: Path | None = None
+) -> tuple[Path, list[Path]]:
     contract_path = contract_path.resolve()
     contract = load_contract(contract_path)
     contract_sha = sha256_file(contract_path)
@@ -605,7 +607,7 @@ def generate(contract_path: Path, out_root: Path) -> tuple[Path, list[Path]]:
             previous_names = [
                 name for name in cast(dict[object, object], previous_files) if isinstance(name, str)
             ]
-    factory, factory_problems = load_factory(contract, contract_path)
+    factory, factory_problems = load_factory(contract, contract_path, root=root)
     if factory_problems:
         raise ValueError("factory spec unusable: " + "; ".join(factory_problems))
     source_root = Path(__file__).resolve().parents[2]

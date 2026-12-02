@@ -51,10 +51,12 @@ def validate_payload(contract_path: Path) -> Json:
     }
 
 
-def generate_payload(contract_path: Path, out_dir: Path | None = None) -> Json:
+def generate_payload(
+    contract_path: Path, out_dir: Path | None = None, *, root: Path | None = None
+) -> Json:
     try:
         contract = load_contract(contract_path)
-        output, paths = generate(contract_path, out_dir or _default_out(contract_path))
+        output, paths = generate(contract_path, out_dir or _default_out(contract_path), root=root)
     except (OSError, ValueError, RuntimeError, ValidationError) as exc:
         return {"verdict": FAIL, "stage": "generate", "detail": str(exc)}
     return {
@@ -75,9 +77,15 @@ def _vision_review_payload(images: list[str]) -> list[dict[str, str]]:
     return reviews
 
 
-def gates_payload(contract_path: Path, out_dir: Path | None = None, *, full: bool = False) -> Json:
+def gates_payload(
+    contract_path: Path,
+    out_dir: Path | None = None,
+    *,
+    full: bool = False,
+    root: Path | None = None,
+) -> Json:
     out = out_dir or _default_out(contract_path)
-    report = run_gates(contract_path, out, full=full)
+    report = run_gates(contract_path, out, full=full, root=root)
     written = write_outputs(report, out)
     payload: Json = json.loads(report.model_dump_json())
     payload["written"] = [str(path) for path in written]
@@ -183,6 +191,7 @@ def request_payload(
     rationale: str,
     failing_checks: list[str],
     decision_refs: list[str],
+    root: Path | None = None,
 ) -> Json:
     try:
         contract = load_contract(contract_path)
@@ -196,6 +205,7 @@ def request_payload(
             rationale=rationale,
             failing_checks=failing_checks,
             decision_refs=decision_refs,
+            root=root,
         )
     except (OSError, ValueError, ValidationError) as exc:
         return {"verdict": FAIL, "stage": "request", "detail": str(exc)}
@@ -206,40 +216,40 @@ def request_payload(
     return payload
 
 
-def ux_inbox_payload(liaison_dir: Path | None = None) -> Json:
-    return ux_inbox(liaison_dir=liaison_dir)
+def ux_inbox_payload(liaison_dir: Path | None = None, root: Path | None = None) -> Json:
+    return ux_inbox(root=root, liaison_dir=liaison_dir)
 
 
-def ux_respond_payload(payload: Mapping[str, object]) -> Json:
-    return ux_respond(payload)
+def ux_respond_payload(payload: Mapping[str, object], root: Path | None = None) -> Json:
+    return ux_respond(payload, root)
 
 
-def record_payload(kind: str, payload: Mapping[str, object]) -> Json:
+def record_payload(kind: str, payload: Mapping[str, object], root: Path | None = None) -> Json:
     recorder = RECORDERS.get(kind)
     if recorder is None:
         return {"verdict": FAIL, "stage": "record", "detail": f"unknown record kind {kind}"}
     try:
-        return {"stage": "record", **recorder(payload)}
+        return {"stage": "record", **recorder(payload, root)}
     except (OSError, ValueError, ValidationError) as exc:
         return {"verdict": FAIL, "stage": "record", "detail": str(exc)}
 
 
-def records_status_payload() -> Json:
+def records_status_payload(root: Path | None = None) -> Json:
     try:
-        return records_summary()
+        return records_summary(root)
     except (OSError, ValueError, ValidationError) as exc:
         return {"verdict": FAIL, "stage": "record", "detail": str(exc)}
 
 
-def records_digest_payload() -> Json:
+def records_digest_payload(root: Path | None = None) -> Json:
     try:
-        return records_digest()
+        return records_digest(root)
     except (OSError, ValueError, ValidationError) as exc:
         return {"verdict": FAIL, "stage": "record", "detail": str(exc)}
 
 
-def records_search_payload(query: Mapping[str, object]) -> Json:
+def records_search_payload(query: Mapping[str, object], root: Path | None = None) -> Json:
     try:
-        return records_search(dict(query))
+        return records_search(dict(query), root)
     except (OSError, ValueError, ValidationError) as exc:
         return {"verdict": FAIL, "stage": "record", "detail": str(exc)}

@@ -10,6 +10,10 @@ Unless otherwise noted, tools return a JSON object with `verdict`, `stage`,
 and stage-specific fields. A gate operation can return `verdict=fail` while
 still returning its complete report and evidence.
 
+Liaison, record, and output tools require `workspace`: the absolute path of the
+selected conversation workspace, within the launcher mount. Their relative
+paths and generated files are scoped to that directory.
+
 | Tool | Read/write | Inputs | Successful output and behavior |
 | --- | --- | --- | --- |
 | `dashboard_doctor` | Read | None | Toolchain `checks` and a `verdict`; probes expected tool versions. |

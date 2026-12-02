@@ -182,6 +182,7 @@ def test_cli_and_mcp_request_args_accept_repeatable_decision_refs(
                 name="dashboard_request",
                 arguments={
                     "contract_path": str(contract),
+                    "workspace": str(tmp_path),
                     "target": "fpga",
                     "risk": "low",
                     "change": "Add display scaling",

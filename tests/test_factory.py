@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from dashboard import mcp_server
 from dashboard._envelope import sidecar_path, write_envelope
 from dashboard.contract import load_contract
 from dashboard.factory import load_factory
@@ -48,6 +49,24 @@ def test_without_factory_view_is_not_applicable(tmp_path: Path) -> None:
 
 def test_pinned_uart_spec_on_web_serial_passes(tmp_path: Path) -> None:
     assert _factory(_contract(tmp_path))[0] == "pass"
+
+
+def test_mcp_factory_generation_reads_provenance_in_selected_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    selected = tmp_path / "selected"
+    selected.mkdir()
+    path = _contract(selected)
+    spec = selected / "factory-test-spec.json"
+    write_envelope(spec, "prodeng", [path], selected)
+    payload = mcp_server.dispatch(
+        "dashboard_generate", {"workspace": str(selected), "contract_path": path.name}
+    )
+    assert payload["verdict"] == "pass", payload
+    config = selected / "out/smart-kettle/dashboard.config.json"
+    assert json.loads(config.read_text(encoding="utf-8"))["factory"]["transport"] == "kettle-serial"
+    assert not (tmp_path / "out").exists()
 
 
 def test_changed_or_missing_spec_fails(tmp_path: Path) -> None:

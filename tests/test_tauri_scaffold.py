@@ -34,7 +34,7 @@ def _websocket_only_contract() -> DashboardContract:
     return DashboardContract.model_validate(value)
 
 
-def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic() -> None:
+def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic(tmp_path: Path) -> None:
     contract = load_contract(KETTLE)
     first = build_tauri_scaffold(contract)
     second = build_tauri_scaffold(contract)
@@ -97,7 +97,12 @@ def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic() -> N
     assert "NSBluetoothAlwaysUsageDescription" in first["src-tauri/Info.ios.plist"].decode()
     assert "plugin-blec" in first["src/bridge.ts"].decode()
     assert "serialplugin-api" in first["src/bridge.ts"].decode()
-    assert is_protected("out/smart-kettle/tauri/src-tauri/Cargo.toml")
+    output = tmp_path / "out" / "smart-kettle"
+    output.mkdir(parents=True)
+    (output / "dash-manifest.json").write_text(
+        json.dumps({"files": {f"tauri/{name}": "hash" for name in first}}), encoding="utf-8"
+    )
+    assert is_protected("out/smart-kettle/tauri/src-tauri/Cargo.toml", tmp_path)
 
 
 def test_tauri_placeholder_icons_are_valid_and_deterministic() -> None:
