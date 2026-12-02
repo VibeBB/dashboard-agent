@@ -59,7 +59,11 @@ def workspace_path(value: str | Path, root: Path | None = None) -> Path:
 
 
 def reject_symlinks(path: Path) -> None:
-    if path.is_dir():
-        for child in path.rglob("*"):
+    for directory, folders, files in os.walk(path):
+        root = Path(directory)
+        for name in [*folders, *files]:
+            child = root / name
             if child.is_symlink():
                 raise ValueError(f"generated output path is a symlink: {child}")
+        if root.name == "tauri" and "node_modules" in folders:
+            folders.remove("node_modules")

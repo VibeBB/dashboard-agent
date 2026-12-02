@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from pathlib import Path
+from subprocess import CompletedProcess
 from typing import Any
 
 import pytest
 
+from dashboard import generate as generation
 from dashboard import mcp_server
 from dashboard._envelope import sidecar_path, write_envelope
 from dashboard.contract import load_contract
@@ -55,11 +58,28 @@ def test_mcp_factory_generation_reads_provenance_in_selected_workspace(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    is_file = Path.is_file
+
+    def bundle_exists(path: Path) -> bool:
+        return path.name == "esbuild" or is_file(path)
+
+    def bundle(args: Sequence[str | Path], **_kwargs: Any) -> CompletedProcess[str]:
+        output = next(
+            str(arg).removeprefix("--outfile=") for arg in args if str(arg).startswith("--outfile=")
+        )
+        Path(output).write_text("export {};", encoding="utf-8")
+        return CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(Path, "is_file", bundle_exists)
+    monkeypatch.setattr(generation.subprocess, "run", bundle)
     selected = tmp_path / "selected"
     selected.mkdir()
     path = _contract(selected)
     spec = selected / "factory-test-spec.json"
     write_envelope(spec, "prodeng", [path], selected)
+    installed = selected / "out/smart-kettle/tauri/node_modules/.bin"
+    installed.mkdir(parents=True)
+    (installed / "vite").symlink_to(tmp_path / "vite")
     payload = mcp_server.dispatch(
         "dashboard_generate", {"workspace": str(selected), "contract_path": path.name}
     )
