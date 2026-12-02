@@ -196,6 +196,23 @@ def test_records_status_is_read_only_text_only(monkeypatch: MonkeyPatch, tmp_pat
     assert tool.annotations.read_only_hint is True
 
 
+def test_records_status_refuses_external_status_file(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    selected = tmp_path / "selected"
+    directory = selected / "observations/dashboard"
+    directory.mkdir(parents=True)
+    outside = tmp_path / "outside.json"
+    outside.write_text('{"unrelated": true}', encoding="utf-8")
+    (directory / "records-status.json").symlink_to(outside)
+    result = asyncio.run(_call_tool("dashboard_records_status", {"workspace": str(selected)}))
+    payload = _result_payload(result)
+    assert payload["verdict"] == "fail"
+    assert "symlink" in str(payload["detail"])
+    assert "last_stop" not in payload
+
+
 def test_screenshot_tool_is_write_capable_and_inlines_image(
     monkeypatch: MonkeyPatch,
     tmp_path: Path,
@@ -358,6 +375,13 @@ def test_dispatch_resolves_contract_and_output_paths_within_workspace(
     assert captured["contract"] == (tmp_path / "contract.json").resolve()
     selected = tmp_path / "selected"
     selected.mkdir()
+    result = asyncio.run(
+        _call_tool(
+            "dashboard_validate", {"contract_path": "contract.json", "workspace": str(selected)}
+        )
+    )
+    assert not result.is_error
+    assert captured["contract"] == selected / "contract.json"
     mcp_server.dispatch(
         "dashboard_check",
         {

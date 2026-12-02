@@ -53,7 +53,16 @@ TOOLS: dict[str, tuple[str, dict[str, object], bool]] = {
     "dashboard_matrix": ("Show declared browser and transport support", _schema({}, []), True),
     "dashboard_validate": (
         "Validate a dashboard JSON contract",
-        _schema(_CONTRACT, ["contract_path"]),
+        _schema(
+            {
+                **_CONTRACT,
+                "workspace": {
+                    "type": "string",
+                    "description": "Absolute path of the selected conversation workspace.",
+                },
+            },
+            ["contract_path"],
+        ),
         True,
     ),
     "dashboard_generate": (
@@ -255,7 +264,7 @@ def _strings(arguments: dict[str, object], key: str) -> list[str]:
 
 def dispatch(name: str, arguments: dict[str, object]) -> service.Json:
     root = None
-    if name in _WORKSPACE_TOOLS:
+    if name in _WORKSPACE_TOOLS or (name == "dashboard_validate" and "workspace" in arguments):
         arguments = arguments.copy()
         root = selected_workspace(arguments.pop("workspace", None))
 
@@ -272,9 +281,7 @@ def dispatch(name: str, arguments: dict[str, object]) -> service.Json:
     handlers: dict[str, Callable[[], service.Json]] = {
         "dashboard_doctor": service.doctor_payload,
         "dashboard_matrix": service.matrix_payload,
-        "dashboard_validate": lambda: service.validate_payload(
-            workspace_path(_string(arguments, "contract_path"))
-        ),
+        "dashboard_validate": lambda: service.validate_payload(contract_path()),
         "dashboard_generate": lambda: service.generate_payload(
             contract_path(),
             output_dir(),

@@ -696,7 +696,7 @@ def records_summary(root: Path | None = None) -> dict[str, Any]:
         counts[kind] = len(records)
         heads[kind] = _vrp.chain_head(records)
         integrity += problems
-    status_path = directory / "records-status.json"
+    status_path = workspace_path(directory / "records-status.json", root)
     status: Any = None
     if status_path.is_file():
         try:
