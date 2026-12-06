@@ -1,7 +1,7 @@
 ---
 name: dashboard-workflow
 description: End-to-end dashboard workflow from contract to generated app and full gates.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - dashboard
