@@ -9,6 +9,33 @@
   pinned mruby/c VM and device API unchanged. New host mruby gems,
   language APIs and runtime options are not part of the mruby/c target.
 
+## 2026-12-06 Tauri scaffold update
+
+- [Tauri](https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.0):
+  update the API, CLI, core, and runtimes from 2.12.1 to 2.13.0, and
+  build and macros from 2.7.1 to 2.8.0. The intermediate 2.12.x and
+  2.7.x releases and the target releases bring webview, desktop/mobile
+  packaging, resource linking, and dependency fixes. Keep the existing
+  single-window bridge, permissions, and `targets: "all"` packaging
+  configuration (now includes Pacman on Linux); no
+  tray, profile isolation, sidecar path, asset-media or mobile lifecycle
+  APIs are needed. Resolve crates against the stable registry version so
+  a 3.0 alpha cannot hide a later 2.x update.
+- [BLE plugin 0.19.0](https://github.com/MnlPhlp/tauri-plugin-blec/releases/tag/v0.19.0)
+  and [0.20.0](https://github.com/MnlPhlp/tauri-plugin-blec/releases/tag/v0.20.0):
+  update Rust and JavaScript together. Adopt scan, connect, and MTU fixes;
+  retain explicit characteristic/service routing and the existing single
+  connection interface rather than exposing the new connection object.
+- [Serial plugin 3.0.8–4.2.6](https://github.com/s00d/tauri-plugin-serialplugin/releases):
+  update the Rust and JavaScript pair. Use the returned map key for the
+  port path, and retain the binary watch/write interface. Adopt the
+  upstream read, disconnect, and watch cleanup fixes without enabling
+  remote serial paths, modem commands, multiplexing, or new permissions.
+- [Rust 1.99.0–1.100.1](https://github.com/rust-lang/rust/blob/1.100.1/RELEASES.md):
+  update the scaffold toolchain for the compiler, Cargo and standard
+  library fixes. Keep the existing Rust edition and generated source
+  syntax; no new language or tooling features are required.
+
 ## 2026-12-06 tooling update
 
 - [TypeScript 7.2 nightly](https://github.com/microsoft/TypeScript/compare/6327ae16673fe527482c24c37814a5b55162395d...7141cc0b494f07bdb0171029644c51ac451e267f):

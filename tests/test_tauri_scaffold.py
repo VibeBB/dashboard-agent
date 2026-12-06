@@ -65,27 +65,32 @@ def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic(tmp_pa
         "tauri": "tauri",
     }
     assert package["dependencies"] == {
-        "@mnlphlp/plugin-blec": "0.18.0",
-        "@tauri-apps/api": "2.12.1",
-        "tauri-plugin-serialplugin-api": "3.0.7",
+        "@mnlphlp/plugin-blec": "0.20.0",
+        "@tauri-apps/api": "2.13.0",
+        "tauri-plugin-serialplugin-api": "4.2.6",
     }
     assert package["devDependencies"] == {
-        "@tauri-apps/cli": "2.12.1",
+        "@tauri-apps/cli": "2.13.0",
         "esbuild": "0.28.2",
     }
 
     cargo = tomllib.loads(first["src-tauri/Cargo.toml"].decode())
     assert cargo["dependencies"] == {
-        "tauri": {"version": "=2.12.1"},
-        "tauri-runtime": {"version": "=2.12.1"},
-        "tauri-runtime-wry": {"version": "=2.12.1"},
-        "tauri-macros": {"version": "=2.7.1"},
-        "tauri-plugin-blec": {"version": "=0.18.0"},
-        "tauri-plugin-serialplugin": {"version": "=3.0.7"},
+        "tauri": {"version": "=2.13.0"},
+        "tauri-runtime": {"version": "=2.13.0"},
+        "tauri-runtime-wry": {"version": "=2.13.0"},
+        "tauri-macros": {"version": "=2.8.0"},
+        "tauri-plugin-blec": {"version": "=0.20.0"},
+        "tauri-plugin-serialplugin": {"version": "=4.2.6"},
     }
-    assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.7.1"}}
+    assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.8.0"}}
     assert cargo["lib"]["crate-type"] == ["staticlib", "cdylib", "rlib"]
-    assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.98.1"\n'
+    assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.100.1"\n'
+    assert b"await connectBleDevice(address, onDisconnect)" in first["src/bridge.ts"]
+    assert (
+        b"Object.entries(ports).map(([path, info]) => [path, { ...info, path }])"
+        in first["src/bridge.ts"]
+    )
 
     capabilities = json.loads(first["src-tauri/capabilities/default.json"])
     assert capabilities["windows"] == ["main"]
@@ -134,7 +139,7 @@ def test_websocket_only_tauri_scaffold_omits_native_plugins() -> None:
     capabilities = json.loads(files["src-tauri/capabilities/default.json"])
     bridge = files["src/bridge.ts"].decode()
 
-    assert package["dependencies"] == {"@tauri-apps/api": "2.12.1"}
+    assert package["dependencies"] == {"@tauri-apps/api": "2.13.0"}
     assert set(cargo["dependencies"]) == {
         "tauri",
         "tauri-runtime",

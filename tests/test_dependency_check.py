@@ -32,7 +32,7 @@ def _fetch_json(url: str) -> object:
     if "registry.npmjs.org" in url:
         return {"dist-tags": {"latest": "99.0.0", "next": "99.0.0"}}
     if "crates.io" in url:
-        return {"crate": {"max_version": "99.0.0"}}
+        return {"crate": {"max_version": "100.0.0-alpha.1", "max_stable_version": "99.0.0"}}
     if "servo/servo" in url:
         return {"tag_name": "v99.0.0"}
     return {}
@@ -63,7 +63,10 @@ def test_checker_covers_required_dependency_surfaces() -> None:
     # inline `npm install name@x.y.z` pin (none since emsdk 7.0.0 vendored the
     # fixed source-map-js/vite copies); the fixture tests below cover it.
     assert any(status.name == "typescript" and status.surface == "npm" for status in statuses)
-    assert any(status.name == "tauri" and status.surface == "tauri-scaffold" for status in statuses)
+    tauri = next(status for status in statuses if status.name == "tauri")
+    assert tauri.surface == "tauri-scaffold"
+    assert tauri.latest == "99.0.0"
+    assert any(status.name == "rust" and status.surface == "tauri-scaffold" for status in statuses)
     assert any(
         status.name == "transitive-lib" and status.surface == "pypi-lock" for status in statuses
     )
@@ -76,15 +79,13 @@ def test_checker_covers_required_dependency_surfaces() -> None:
 def test_current_dependency_deferrals_have_review_dates() -> None:
     deferrals = load_deferrals(ROOT)
 
-    assert len(deferrals) == 7
+    assert len(deferrals) == 5
     assert {item.review_by for item in deferrals} == {
         date(2027, 1, 3),
         date(2027, 1, 8),
         date(2027, 4, 1),
     }
     assert {item.name for item in deferrals} == {
-        "*tauri*",
-        "@mnlphlp/plugin-blec",
         "nodejs/node (major)",
         "NODE_VERSION",
         "emscripten/emsdk",
@@ -139,7 +140,7 @@ def test_nightly_deferral_matches_settled_build_series() -> None:
     assert active.deferred and not active.outdated
 
 
-def test_tauri_deferral_only_matches_tauri_scaffold_packages() -> None:
+def test_tauri_deferral_excludes_stable_updates_and_other_packages() -> None:
     deferrals = load_deferrals(ROOT)
     statuses = [
         DependencyStatus(
@@ -147,6 +148,14 @@ def test_tauri_deferral_only_matches_tauri_scaffold_packages() -> None:
             "@tauri-apps/api",
             "2.12.0",
             "2.12.1",
+            "src/dashboard/generate.py",
+            True,
+        ),
+        DependencyStatus(
+            "tauri-scaffold",
+            "tauri",
+            "2.13.0",
+            "3.0.0-alpha.6",
             "src/dashboard/generate.py",
             True,
         ),
@@ -162,8 +171,9 @@ def test_tauri_deferral_only_matches_tauri_scaffold_packages() -> None:
 
     deferred = apply_deferrals(statuses, deferrals, date(2026, 10, 1))
 
-    assert deferred[0].deferred and not deferred[0].outdated
+    assert deferred[0].outdated and not deferred[0].deferred
     assert deferred[1].outdated and not deferred[1].deferred
+    assert deferred[2].outdated and not deferred[2].deferred
 
 
 def test_lynis_clone_pin_parsed() -> None:

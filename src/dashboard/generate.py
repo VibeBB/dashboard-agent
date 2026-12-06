@@ -297,7 +297,9 @@ def _tauri_bridge(*, has_ble: bool, has_serial: bool) -> str:
                 "  checkPermissions: checkBlePermissions,",
                 "  startScan: (handler, timeout) => startBleScan(handler, timeout),",
                 "  stopScan: stopBleScan,",
-                "  connect: connectBleDevice,",
+                "  async connect(address, onDisconnect) {",
+                "    await connectBleDevice(address, onDisconnect);",
+                "  },",
                 "  disconnect: disconnectBle,",
                 "  subscribe: subscribeBle,",
                 "  unsubscribe: unsubscribeBle,",
@@ -309,7 +311,15 @@ def _tauri_bridge(*, has_ble: bool, has_serial: bool) -> str:
         lines.extend(
             [
                 "",
-                "backends.serial = { SerialPort: SerialPluginPort };",
+                "class DashboardSerialPort extends SerialPluginPort {",
+                "  static async available_ports(): Promise<Record<string, TauriPortInfo>> {",
+                "    const ports = await SerialPluginPort.available_ports();",
+                "    return Object.fromEntries(",
+                "      Object.entries(ports).map(([path, info]) => [path, { ...info, path }]),",
+                "    );",
+                "  }",
+                "}",
+                "backends.serial = { SerialPort: DashboardSerialPort };",
             ]
         )
     lines.extend(["", "globalThis.__TAURI_BACKENDS__ = backends;", ""])
@@ -373,11 +383,11 @@ def build_tauri_scaffold(contract: DashboardContract) -> dict[str, bytes]:
     transport_kinds = {transport.kind for transport in contract.transports}
     has_ble = "tauri_ble" in transport_kinds
     has_serial = "tauri_serial" in transport_kinds
-    dependencies: dict[str, str] = {"@tauri-apps/api": "2.12.1"}
+    dependencies: dict[str, str] = {"@tauri-apps/api": "2.13.0"}
     if has_ble:
-        dependencies["@mnlphlp/plugin-blec"] = "0.18.0"
+        dependencies["@mnlphlp/plugin-blec"] = "0.20.0"
     if has_serial:
-        dependencies["tauri-plugin-serialplugin-api"] = "3.0.7"
+        dependencies["tauri-plugin-serialplugin-api"] = "4.2.6"
     package = {
         "name": contract.name,
         "version": shell.version,
@@ -389,7 +399,7 @@ def build_tauri_scaffold(contract: DashboardContract) -> dict[str, bytes]:
         },
         "dependencies": dependencies,
         "devDependencies": {
-            "@tauri-apps/cli": "2.12.1",
+            "@tauri-apps/cli": "2.13.0",
             "esbuild": "0.28.2",
         },
     }
@@ -399,15 +409,15 @@ def build_tauri_scaffold(contract: DashboardContract) -> dict[str, bytes]:
     if has_serial:
         permissions.append("serialplugin:default")
     cargo_dependencies = [
-        'tauri = { version = "=2.12.1" }',
-        'tauri-runtime = { version = "=2.12.1" }',
-        'tauri-runtime-wry = { version = "=2.12.1" }',
-        'tauri-macros = { version = "=2.7.1" }',
+        'tauri = { version = "=2.13.0" }',
+        'tauri-runtime = { version = "=2.13.0" }',
+        'tauri-runtime-wry = { version = "=2.13.0" }',
+        'tauri-macros = { version = "=2.8.0" }',
     ]
     if has_ble:
-        cargo_dependencies.append('tauri-plugin-blec = { version = "=0.18.0" }')
+        cargo_dependencies.append('tauri-plugin-blec = { version = "=0.20.0" }')
     if has_serial:
-        cargo_dependencies.append('tauri-plugin-serialplugin = { version = "=3.0.7" }')
+        cargo_dependencies.append('tauri-plugin-serialplugin = { version = "=4.2.6" }')
     crate_name = contract.name.replace("-", "_")
     if not crate_name[0].isalpha():
         crate_name = f"dashboard_{crate_name}"
@@ -478,7 +488,7 @@ await writeFile(
   html.replace(dashboardTag, `<script src="bridge.js"></script>\\n${dashboardTag}`),
 );
 """,
-        "rust-toolchain.toml": b'[toolchain]\nchannel = "1.98.1"\n',
+        "rust-toolchain.toml": b'[toolchain]\nchannel = "1.100.1"\n',
         "src-tauri/Cargo.toml": (
             "[package]\n"
             f'name = "{contract.name}"\n'
@@ -491,7 +501,7 @@ await writeFile(
             'crate-type = ["staticlib", "cdylib", "rlib"]\n'
             "\n"
             "[build-dependencies]\n"
-            'tauri-build = { version = "=2.7.1" }\n'
+            'tauri-build = { version = "=2.8.0" }\n'
             "\n"
             "[dependencies]\n" + "\n".join(cargo_dependencies) + "\n"
         ).encode(),

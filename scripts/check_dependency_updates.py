@@ -332,7 +332,9 @@ def _npm_statuses(
     return statuses
 
 
-def _tauri_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]:
+def _tauri_statuses(
+    root: Path, fetch_json: FetchJson, list_remote_tags: ListRemoteTags
+) -> list[DependencyStatus]:
     source = (root / "src/dashboard/generate.py").read_text(encoding="utf-8")
     start = source.index("def build_tauri_scaffold")
     end = source.find("\ndef ", start + 1)
@@ -372,7 +374,7 @@ def _tauri_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]
             fetch_json,
             f"https://crates.io/api/v1/crates/{quote(name, safe='')}",
             "crate",
-            "max_version",
+            "max_stable_version",
         )
         statuses.append(
             DependencyStatus(
@@ -384,6 +386,22 @@ def _tauri_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]
                 latest is not None and current != latest,
                 "" if latest is not None else "fetch failed",
                 fetch_failed=latest is None,
+            )
+        )
+    rust_pin = re.search(r'channel = "(\d+\.\d+\.\d+)"', section)
+    if rust_pin:
+        current = rust_pin[1]
+        latest_rust = _github_latest_tag("rust-lang/rust", list_remote_tags, stable_only=True)
+        statuses.append(
+            DependencyStatus(
+                "tauri-scaffold",
+                "rust",
+                current,
+                latest_rust or "?",
+                "src/dashboard/generate.py (generated rust-toolchain.toml)",
+                bool(latest_rust) and current != latest_rust,
+                "" if latest_rust else "fetch failed",
+                fetch_failed=not latest_rust,
             )
         )
     return statuses
@@ -1175,7 +1193,7 @@ def check_dependency_updates(
             surface="npm",
             fetch_json=fetch_json,
         ),
-        *_tauri_statuses(root, fetch_json),
+        *_tauri_statuses(root, fetch_json, cached_tags),
         *check_action_pins(root, cached_tags),
         *check_git_clones(root, list_remote_tags=cached_tags),
         *check_workflow_downloads(root, fetch_json=fetch_json, list_remote_tags=cached_tags),
