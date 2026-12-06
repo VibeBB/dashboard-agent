@@ -409,12 +409,18 @@ def _workflow_files(root: Path) -> list[Path]:
     return workflows
 
 
-def _github_latest_tag(repo: str, list_remote_tags: ListRemoteTags) -> str:
+def _github_latest_tag(
+    repo: str, list_remote_tags: ListRemoteTags, *, stable_only: bool = False
+) -> str:
     try:
         tags = list_remote_tags(f"https://github.com/{repo}.git")
     except (OSError, subprocess.SubprocessError):
         return ""
-    stable = [tag for tag in tags if _version_key(tag) is not None]
+    stable = [
+        tag
+        for tag in tags
+        if _version_key(tag) is not None and (not stable_only or "-" not in tag.split("+", 1)[0])
+    ]
     return max(stable, key=lambda tag: _version_key(tag) or (), default="")
 
 
@@ -744,6 +750,7 @@ _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _DOCKER_ARG_UPSTREAMS = {
     # ARG name -> (github repo, tag prefix stripped before compare)
     "NODE_VERSION": ("nodejs/node", "v"),
+    "MRUBY_VERSION": ("mruby/mruby", ""),
 }
 
 
@@ -771,7 +778,7 @@ def check_docker_args(
                 )
             )
             continue
-        latest = _github_latest_tag(repo, list_remote_tags)
+        latest = _github_latest_tag(repo, list_remote_tags, stable_only=arg == "MRUBY_VERSION")
         latest_cmp = latest.removeprefix(strip)
         current_cmp = current.removeprefix(strip)
         outdated = bool(latest_cmp) and latest_cmp != current_cmp

@@ -1,5 +1,14 @@
 # Dependency update reports
 
+## 2026-12-06 mruby compiler update
+
+- [mruby 4.1.0](https://github.com/mruby/mruby/blob/4.1.0/NEWS.md):
+  use the SHA-256-pinned release archive, which includes Prism. Adopt
+  compiler, code-generation and build fixes through the existing
+  `mrbc` invocation. The bytecode format is still RITE 0400; keep the
+  pinned mruby/c VM and device API unchanged. New host mruby gems,
+  language APIs and runtime options are not part of the mruby/c target.
+
 ## 2026-12-06 tooling update
 
 - [TypeScript 7.2 nightly](https://github.com/microsoft/TypeScript/compare/6327ae16673fe527482c24c37814a5b55162395d...7141cc0b494f07bdb0171029644c51ac451e267f):

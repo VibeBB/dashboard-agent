@@ -322,13 +322,24 @@ def test_docker_args_track_upstream_tags(tmp_path: Path) -> None:
         tmp_path, list_remote_tags=lambda _url: ["v26.11.0", "v26.12.0"]
     )
 
-    assert len(statuses) == 1
+    assert len(statuses) == 2
     status = statuses[0]
     assert status.surface == "docker-arg"
     assert status.name == "NODE_VERSION"
     assert status.current == "26.11.0"
     assert status.latest == "v26.12.0"
     assert status.outdated is True
+
+
+def test_docker_args_track_mruby(tmp_path: Path) -> None:
+    docker = tmp_path / "docker"
+    docker.mkdir()
+    (docker / "tools.Dockerfile").write_text("ARG MRUBY_VERSION=4.0.0\n", encoding="utf-8")
+    statuses = check_dependency_updates_module.check_docker_args(
+        tmp_path, list_remote_tags=lambda url: ["4.1.0", "4.2.0-rc"] if "mruby/mruby" in url else []
+    )
+    status = next(item for item in statuses if item.name == "MRUBY_VERSION")
+    assert (status.current, status.latest, status.outdated) == ("4.0.0", "4.1.0", True)
 
 
 def test_docker_args_missing_arg_reported(tmp_path: Path) -> None:
@@ -340,7 +351,7 @@ def test_docker_args_missing_arg_reported(tmp_path: Path) -> None:
         tmp_path, list_remote_tags=lambda _url: ["v26.11.0"]
     )
 
-    assert len(statuses) == 1
+    assert len(statuses) == 2
     assert statuses[0].name == "NODE_VERSION"
     assert statuses[0].current == "-"
     assert statuses[0].note == "ARG missing"

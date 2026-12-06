@@ -23,7 +23,7 @@ includes or invokes the following third-party software:
 | Emscripten SDK | 7.0.1, image digest `sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b` | MIT / UIUC |
 | `cross-spawn` | 7.1.2 (in-place swap of emsdk/npm copies, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT |
 | ws | 8.23.1 (in-place swap of the emsdk-vendored copy, `WS_VERSION`/`WS_SHA256`) | MIT |
-| mruby | 4.0.0 tarball, sha256-verified at build (`MRUBY_VERSION`/`MRUBY_SHA256` args; provides `mrbc`) | MIT |
+| mruby | 4.1.0 release tarball with bundled Prism, sha256-verified at build (`MRUBY_VERSION`/`MRUBY_SHA256` args; provides `mrbc`) | MIT |
 | mruby/c | master `2dec4802b09be1fc12f388d3c9267ffd9dc6c404` tarball, sha256-verified at build (`MRUBYC_REF`/`MRUBYC_SHA256` args; the release4.0.0 tag predates the emscripten HAL) | BSD-3-Clause |
 | Servo | v0.8.0, SHA-256 `02a78892746e69bc39d471da2bb012fd8ce228e464cda5a017334d0e88c61de1` | MPL-2.0; unmodified binary invoked as a subprocess |
 | GStreamer runtime packages | Debian 13 | LGPL-2.1-or-later |
