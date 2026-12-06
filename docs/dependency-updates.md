@@ -17,7 +17,9 @@
   2.7.x releases and the target releases bring webview, desktop/mobile
   packaging, resource linking, and dependency fixes. Keep the existing
   single-window bridge, permissions, and `targets: "all"` packaging
-  configuration (now includes Pacman on Linux); no
+  configuration (now includes Pacman on Linux). Omit Pacman when the
+  product name contains a dollar sign: its generated PKGBUILD expands
+  variables in the source archive name. No
   tray, profile isolation, sidecar path, asset-media or mobile lifecycle
   APIs are needed. Resolve crates against the stable registry version so
   a 3.0 alpha cannot hide a later 2.x update.

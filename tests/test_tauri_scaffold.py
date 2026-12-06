@@ -240,6 +240,7 @@ def test_tauri_config_matches_contract_and_allows_only_local_ipc_http_url() -> N
     assert config["identifier"] == contract.shell.tauri.identifier
     assert config["version"] == contract.shell.tauri.version
     assert config["productName"] == contract.shell.tauri.product_name
+    assert config["bundle"]["targets"] == "all"
     assert config["build"]["frontendDist"] == "../dist"
     assert "devUrl" not in config["build"]
     assert config["app"]["windows"] == [
@@ -254,3 +255,18 @@ def test_tauri_config_matches_contract_and_allows_only_local_ipc_http_url() -> N
         "http://ipc.localhost"
     ]
     assert "ipc:" in csp
+
+
+def test_tauri_product_name_with_dollar_sign_omits_pacman_bundle() -> None:
+    value = load_contract(KETTLE).model_dump(mode="json")
+    value["shell"]["tauri"]["product_name"] = "Home $budget"
+    config = json.loads(
+        build_tauri_scaffold(DashboardContract.model_validate(value))["src-tauri/tauri.conf.json"]
+    )
+
+    assert config["productName"] == "Home $budget"
+    assert config["app"]["windows"][0]["title"] == "Home $budget"
+    assert config["bundle"] == {
+        "active": True,
+        "targets": ["deb", "rpm", "appimage", "msi", "nsis", "app", "dmg"],
+    }

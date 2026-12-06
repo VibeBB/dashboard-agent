@@ -383,6 +383,9 @@ def build_tauri_scaffold(contract: DashboardContract) -> dict[str, bytes]:
     transport_kinds = {transport.kind for transport in contract.transports}
     has_ble = "tauri_ble" in transport_kinds
     has_serial = "tauri_serial" in transport_kinds
+    bundle_targets: str | list[str] = "all"
+    if "$" in shell.product_name:
+        bundle_targets = ["deb", "rpm", "appimage", "msi", "nsis", "app", "dmg"]
     dependencies: dict[str, str] = {"@tauri-apps/api": "2.13.0"}
     if has_ble:
         dependencies["@mnlphlp/plugin-blec"] = "0.20.0"
@@ -537,7 +540,7 @@ await writeFile(
                     ],
                     "security": {"csp": _content_security_policy(contract, include_tauri_ipc=True)},
                 },
-                "bundle": {"active": True, "targets": "all"},
+                "bundle": {"active": True, "targets": bundle_targets},
             }
         ).encode(),
         "src-tauri/capabilities/default.json": _json(
