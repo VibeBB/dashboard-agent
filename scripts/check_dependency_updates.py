@@ -332,7 +332,9 @@ def _npm_statuses(
     return statuses
 
 
-def _tauri_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]:
+def _tauri_statuses(
+    root: Path, fetch_json: FetchJson, list_remote_tags: ListRemoteTags
+) -> list[DependencyStatus]:
     source = (root / "src/dashboard/generate.py").read_text(encoding="utf-8")
     start = source.index("def build_tauri_scaffold")
     end = source.find("\ndef ", start + 1)
@@ -372,7 +374,7 @@ def _tauri_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]
             fetch_json,
             f"https://crates.io/api/v1/crates/{quote(name, safe='')}",
             "crate",
-            "max_version",
+            "max_stable_version",
         )
         statuses.append(
             DependencyStatus(
@@ -384,6 +386,22 @@ def _tauri_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]
                 latest is not None and current != latest,
                 "" if latest is not None else "fetch failed",
                 fetch_failed=latest is None,
+            )
+        )
+    rust_pin = re.search(r'channel = "(\d+\.\d+\.\d+)"', section)
+    if rust_pin:
+        current = rust_pin[1]
+        latest_rust = _github_latest_tag("rust-lang/rust", list_remote_tags, stable_only=True)
+        statuses.append(
+            DependencyStatus(
+                "tauri-scaffold",
+                "rust",
+                current,
+                latest_rust or "?",
+                "src/dashboard/generate.py (generated rust-toolchain.toml)",
+                bool(latest_rust) and current != latest_rust,
+                "" if latest_rust else "fetch failed",
+                fetch_failed=not latest_rust,
             )
         )
     return statuses
@@ -409,12 +427,18 @@ def _workflow_files(root: Path) -> list[Path]:
     return workflows
 
 
-def _github_latest_tag(repo: str, list_remote_tags: ListRemoteTags) -> str:
+def _github_latest_tag(
+    repo: str, list_remote_tags: ListRemoteTags, *, stable_only: bool = False
+) -> str:
     try:
         tags = list_remote_tags(f"https://github.com/{repo}.git")
     except (OSError, subprocess.SubprocessError):
         return ""
-    stable = [tag for tag in tags if _version_key(tag) is not None]
+    stable = [
+        tag
+        for tag in tags
+        if _version_key(tag) is not None and (not stable_only or "-" not in tag.split("+", 1)[0])
+    ]
     return max(stable, key=lambda tag: _version_key(tag) or (), default="")
 
 
@@ -744,6 +768,7 @@ _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _DOCKER_ARG_UPSTREAMS = {
     # ARG name -> (github repo, tag prefix stripped before compare)
     "NODE_VERSION": ("nodejs/node", "v"),
+    "MRUBY_VERSION": ("mruby/mruby", ""),
 }
 
 
@@ -771,7 +796,7 @@ def check_docker_args(
                 )
             )
             continue
-        latest = _github_latest_tag(repo, list_remote_tags)
+        latest = _github_latest_tag(repo, list_remote_tags, stable_only=arg == "MRUBY_VERSION")
         latest_cmp = latest.removeprefix(strip)
         current_cmp = current.removeprefix(strip)
         outdated = bool(latest_cmp) and latest_cmp != current_cmp
@@ -958,8 +983,8 @@ _NODE_INDEX_URL = "https://nodejs.org/dist/index.json"
 _NODE_ARG = re.compile(r"^ARG\s+NODE_VERSION=(\S+)", re.M)
 _UNDICI_PACKUMENT_URL = "https://registry.npmjs.org/undici"
 _UNDICI_ARG = re.compile(r"^ARG\s+UNDICI_VERSION=(\S+)", re.M)
-_CROSS_SPAWN_PACKUMENT_URL = "https://registry.npmjs.org/cross-spawn"
 _CROSS_SPAWN_ARG = re.compile(r"^ARG\s+CROSS_SPAWN_VERSION=(\S+)", re.M)
+_WS_ARG = re.compile(r"^ARG\s+WS_VERSION=(\S+)", re.M)
 
 
 def _dict_get(payload: object, key: str) -> Any:
@@ -1095,11 +1120,24 @@ def check_bundled_cross_spawn(
     *,
     fetch_json: FetchJson = _default_fetch_json,
 ) -> list[DependencyStatus]:
-    """Track the Dockerfile CROSS_SPAWN_VERSION swap pin against npmjs.com."""
+    return _check_bundled_package(repo_root, "cross-spawn", _CROSS_SPAWN_ARG, fetch_json)
+
+
+def check_bundled_ws(
+    repo_root: Path,
+    *,
+    fetch_json: FetchJson = _default_fetch_json,
+) -> list[DependencyStatus]:
+    return _check_bundled_package(repo_root, "ws", _WS_ARG, fetch_json)
+
+
+def _check_bundled_package(
+    repo_root: Path, name: str, version_arg: re.Pattern[str], fetch_json: FetchJson
+) -> list[DependencyStatus]:
     source = "docker/"
     pin = ""
     for dockerfile in sorted((repo_root / "docker").glob("*.Dockerfile")):
-        match = _CROSS_SPAWN_ARG.search(dockerfile.read_text(encoding="utf-8"))
+        match = version_arg.search(dockerfile.read_text(encoding="utf-8"))
         if match is not None:
             pin = match.group(1)
             source = str(dockerfile.relative_to(repo_root))
@@ -1109,14 +1147,14 @@ def check_bundled_cross_spawn(
 
     latest = ""
     try:
-        packument = fetch_json(_CROSS_SPAWN_PACKUMENT_URL)
+        packument = fetch_json(f"https://registry.npmjs.org/{name}")
         latest = _latest_in_major(packument, pin.split(".")[0])
     except (OSError, ValueError, AttributeError):
         latest = ""
     return [
         DependencyStatus(
             "bundled",
-            "cross-spawn",
+            name,
             pin,
             latest or "?",
             source,
@@ -1155,7 +1193,7 @@ def check_dependency_updates(
             surface="npm",
             fetch_json=fetch_json,
         ),
-        *_tauri_statuses(root, fetch_json),
+        *_tauri_statuses(root, fetch_json, cached_tags),
         *check_action_pins(root, cached_tags),
         *check_git_clones(root, list_remote_tags=cached_tags),
         *check_workflow_downloads(root, fetch_json=fetch_json, list_remote_tags=cached_tags),
@@ -1166,6 +1204,7 @@ def check_dependency_updates(
         *check_docker_npm_pins(root, fetch_json),
         *check_bundled_undici(root, fetch_json=fetch_json),
         *check_bundled_cross_spawn(root, fetch_json=fetch_json),
+        *check_bundled_ws(root, fetch_json=fetch_json),
     ]
 
 

@@ -1,25 +1,18 @@
 {
   "deferrals": [
     {
-      "surface": "tauri-scaffold",
-      "name": "*tauri*",
-      "latest": "*",
-      "review_by": "2027-01-08",
-      "reason": "Stable 2.x pins applied (API/CLI 2.12.1, tauri/runtime/runtime-wry 2.12.1, tauri-macros/build 2.7.1); newest upstream releases are 3.0.0-alpha.* pre-releases. Recheck when a stable 3.x ships."
-    },
-    {
       "surface": "docker-base",
       "name": "emscripten/emsdk",
       "latest": "digest-pinned",
       "review_by": "2027-01-03",
-      "reason": "emsdk 7.0.1 vendors npm/emscripten node_modules and a TypeScript go binary (tsc) carrying ~31 Trivy CRITICAL/HIGH findings covered by expiring .trivyignore waivers; re-scan on the next emsdk release and drop cleared waivers."
+      "reason": "Emscripten SDK 7.0.3 still vendors npm and Emscripten dependencies, including ws 8.22.0 and cross-spawn 7.0.6 before patching. Re-scan the rebuilt image and recheck when the SDK incorporates patched dependencies."
     },
     {
       "surface": "docker-base",
       "name": "node",
       "latest": "digest-pinned",
       "review_by": "2027-01-03",
-      "reason": "the verified upstream Node tarball bundles npm's vendored deps (brace-expansion, undici) flagged by Trivy under expiring .trivyignore waivers; re-scan on the next NODE_VERSION bump."
+      "reason": "Node 26.14.0 bundles npm 11.21.3 with tar 7.5.22 and undici 6.29.1. Re-scan on rebuild and recheck on the next NODE_VERSION bump; tar 8 is not compatible with this npm."
     },
     {
       "surface": "python-version",
@@ -27,13 +20,6 @@
       "latest": "3.15",
       "review_by": "2027-01-08",
       "reason": "Latest stable is 3.15, but the sdk-check group is not Python-3.15-ready: the openhands-sdk->litellm->fastuuid chain still lacks a cp315-capable fastuuid release, and litellm 1.108.21 also declares Requires-Python <3.15. Re-check when both constraints clear, then promote per the canary policy in docs/operations.md."
-    },
-    {
-      "surface": "tauri-scaffold",
-      "name": "@mnlphlp/plugin-blec",
-      "latest": "0.20.0",
-      "review_by": "2027-01-08",
-      "reason": "npm package must version-match its paired tauri-plugin-blec Rust crate, which stays at 0.18.0 under the tauri-scaffold deferral until a stable Tauri 3.x ships."
     },
     {
       "surface": "workflow-download",

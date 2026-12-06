@@ -1,7 +1,7 @@
 ---
 name: dashboard-webmcp
 description: Expose safety-aware dashboard status, telemetry, and optional commands to WebMCP.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - WebMCP

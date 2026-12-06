@@ -1,7 +1,7 @@
 ---
 name: dashboard-tauri
 description: Declare and gate Tauri v2 native BLE and serial routes.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - Tauri

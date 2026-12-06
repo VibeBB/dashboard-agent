@@ -572,13 +572,16 @@ def test_mcp_and_cli_route_ux_liaison_tools(
     capsys: CaptureFixture[str],
 ) -> None:
     captured: dict[str, object] = {}
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
 
-    def inbox(liaison_dir: Path | None = None) -> service.Json:
+    def inbox(liaison_dir: Path | None = None, root: Path | None = None) -> service.Json:
         captured["liaison_dir"] = liaison_dir
+        captured["root"] = root
         return {"verdict": "pass", "stage": "ux-inbox", "requests": []}
 
-    def respond(payload: dict[str, object]) -> service.Json:
+    def respond(payload: dict[str, object], root: Path | None = None) -> service.Json:
         captured["response_payload"] = payload
+        captured["root"] = root
         return {"verdict": "pass", "stage": "ux-respond"}
 
     monkeypatch.setattr(service, "ux_inbox_payload", inbox)
@@ -589,13 +592,19 @@ def test_mcp_and_cli_route_ux_liaison_tools(
     assert tools["dashboard_ux_respond"].annotations is not None
     assert tools["dashboard_ux_respond"].annotations.read_only_hint is False
 
-    inbox_result = asyncio.run(_call_tool("dashboard_ux_inbox", {}))
+    selected = tmp_path / "selected"
+    selected.mkdir()
+    assert asyncio.run(_call_tool("dashboard_ux_inbox", {})).is_error
+    inbox_result = asyncio.run(_call_tool("dashboard_ux_inbox", {"workspace": str(selected)}))
     assert inbox_result.is_error is False
     assert _tool_payload(inbox_result)["stage"] == "ux-inbox"
     response_payload: dict[str, object] = {"request": "review-ui", "status": "accepted"}
-    respond_result = asyncio.run(_call_tool("dashboard_ux_respond", response_payload))
+    respond_result = asyncio.run(
+        _call_tool("dashboard_ux_respond", {**response_payload, "workspace": str(selected)})
+    )
     assert respond_result.is_error is False
     assert captured["response_payload"] == response_payload
+    assert captured["root"] == selected
 
     liaison_dir = tmp_path / "liaison"
     assert cli.main(["ux-inbox", "--liaison-dir", str(liaison_dir)]) == 0

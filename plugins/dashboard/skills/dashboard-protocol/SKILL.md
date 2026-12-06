@@ -1,7 +1,7 @@
 ---
 name: dashboard-protocol
 description: Define and export the COBS/CRC16 device protocol.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - COBS

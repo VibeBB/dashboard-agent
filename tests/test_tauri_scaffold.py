@@ -34,7 +34,7 @@ def _websocket_only_contract() -> DashboardContract:
     return DashboardContract.model_validate(value)
 
 
-def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic() -> None:
+def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic(tmp_path: Path) -> None:
     contract = load_contract(KETTLE)
     first = build_tauri_scaffold(contract)
     second = build_tauri_scaffold(contract)
@@ -65,27 +65,32 @@ def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic() -> N
         "tauri": "tauri",
     }
     assert package["dependencies"] == {
-        "@mnlphlp/plugin-blec": "0.18.0",
-        "@tauri-apps/api": "2.12.1",
-        "tauri-plugin-serialplugin-api": "3.0.7",
+        "@mnlphlp/plugin-blec": "0.20.0",
+        "@tauri-apps/api": "2.13.0",
+        "tauri-plugin-serialplugin-api": "4.2.6",
     }
     assert package["devDependencies"] == {
-        "@tauri-apps/cli": "2.12.1",
+        "@tauri-apps/cli": "2.13.0",
         "esbuild": "0.28.2",
     }
 
     cargo = tomllib.loads(first["src-tauri/Cargo.toml"].decode())
     assert cargo["dependencies"] == {
-        "tauri": {"version": "=2.12.1"},
-        "tauri-runtime": {"version": "=2.12.1"},
-        "tauri-runtime-wry": {"version": "=2.12.1"},
-        "tauri-macros": {"version": "=2.7.1"},
-        "tauri-plugin-blec": {"version": "=0.18.0"},
-        "tauri-plugin-serialplugin": {"version": "=3.0.7"},
+        "tauri": {"version": "=2.13.0"},
+        "tauri-runtime": {"version": "=2.13.0"},
+        "tauri-runtime-wry": {"version": "=2.13.0"},
+        "tauri-macros": {"version": "=2.8.0"},
+        "tauri-plugin-blec": {"version": "=0.20.0"},
+        "tauri-plugin-serialplugin": {"version": "=4.2.6"},
     }
-    assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.7.1"}}
+    assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.8.0"}}
     assert cargo["lib"]["crate-type"] == ["staticlib", "cdylib", "rlib"]
-    assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.98.1"\n'
+    assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.100.1"\n'
+    assert b"await connectBleDevice(address, onDisconnect)" in first["src/bridge.ts"]
+    assert (
+        b"Object.entries(ports).map(([path, info]) => [path, { ...info, path }])"
+        in first["src/bridge.ts"]
+    )
 
     capabilities = json.loads(first["src-tauri/capabilities/default.json"])
     assert capabilities["windows"] == ["main"]
@@ -97,7 +102,12 @@ def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic() -> N
     assert "NSBluetoothAlwaysUsageDescription" in first["src-tauri/Info.ios.plist"].decode()
     assert "plugin-blec" in first["src/bridge.ts"].decode()
     assert "serialplugin-api" in first["src/bridge.ts"].decode()
-    assert is_protected("out/smart-kettle/tauri/src-tauri/Cargo.toml")
+    output = tmp_path / "out" / "smart-kettle"
+    output.mkdir(parents=True)
+    (output / "dash-manifest.json").write_text(
+        json.dumps({"files": {f"tauri/{name}": "hash" for name in first}}), encoding="utf-8"
+    )
+    assert is_protected("out/smart-kettle/tauri/src-tauri/Cargo.toml", tmp_path)
 
 
 def test_tauri_placeholder_icons_are_valid_and_deterministic() -> None:
@@ -129,7 +139,7 @@ def test_websocket_only_tauri_scaffold_omits_native_plugins() -> None:
     capabilities = json.loads(files["src-tauri/capabilities/default.json"])
     bridge = files["src/bridge.ts"].decode()
 
-    assert package["dependencies"] == {"@tauri-apps/api": "2.12.1"}
+    assert package["dependencies"] == {"@tauri-apps/api": "2.13.0"}
     assert set(cargo["dependencies"]) == {
         "tauri",
         "tauri-runtime",
@@ -230,6 +240,7 @@ def test_tauri_config_matches_contract_and_allows_only_local_ipc_http_url() -> N
     assert config["identifier"] == contract.shell.tauri.identifier
     assert config["version"] == contract.shell.tauri.version
     assert config["productName"] == contract.shell.tauri.product_name
+    assert config["bundle"]["targets"] == "all"
     assert config["build"]["frontendDist"] == "../dist"
     assert "devUrl" not in config["build"]
     assert config["app"]["windows"] == [
@@ -244,3 +255,18 @@ def test_tauri_config_matches_contract_and_allows_only_local_ipc_http_url() -> N
         "http://ipc.localhost"
     ]
     assert "ipc:" in csp
+
+
+def test_tauri_product_name_with_dollar_sign_omits_pacman_bundle() -> None:
+    value = load_contract(KETTLE).model_dump(mode="json")
+    value["shell"]["tauri"]["product_name"] = "Home $budget"
+    config = json.loads(
+        build_tauri_scaffold(DashboardContract.model_validate(value))["src-tauri/tauri.conf.json"]
+    )
+
+    assert config["productName"] == "Home $budget"
+    assert config["app"]["windows"][0]["title"] == "Home $budget"
+    assert config["bundle"] == {
+        "active": True,
+        "targets": ["deb", "rpm", "appimage", "msi", "nsis", "app", "dmg"],
+    }

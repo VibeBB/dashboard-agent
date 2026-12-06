@@ -1,7 +1,7 @@
 ---
 name: dashboard-contract-rules
 description: Path rule — schema and provenance reminders injected whenever a *.dash.json file is touched.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 paths:
   - "**/*.dash.json"

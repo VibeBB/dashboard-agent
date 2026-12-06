@@ -10,11 +10,15 @@ Unless otherwise noted, tools return a JSON object with `verdict`, `stage`,
 and stage-specific fields. A gate operation can return `verdict=fail` while
 still returning its complete report and evidence.
 
+Liaison, record, and output tools require `workspace`: the absolute path of the
+selected conversation workspace, within the launcher mount. Their relative
+paths and generated files are scoped to that directory.
+
 | Tool | Read/write | Inputs | Successful output and behavior |
 | --- | --- | --- | --- |
 | `dashboard_doctor` | Read | None | Toolchain `checks` and a `verdict`; probes expected tool versions. |
 | `dashboard_matrix` | Read | None | Implemented OS/browser/transport rows and caveat text. |
-| `dashboard_validate` | Read | `contract_path` (required) | Validates contract schema and returns a small contract summary or validation failure. |
+| `dashboard_validate` | Read | `contract_path` (required), `workspace` (optional) | Validates contract schema and returns a small contract summary or validation failure. Supply the selected workspace when using relative paths in AgentCanvas. |
 | `dashboard_generate` | Write | `contract_path` (required), `out_dir` (optional) | Generates app/projections and returns output directory, paths, and contract digest. |
 | `dashboard_check` | Write | `contract_path` (required), `out_dir` (optional) | Runs static checks; writes JSON/Markdown report artifacts. |
 | `dashboard_gates` | Write | `contract_path` (required), `out_dir` (optional) | Runs full gates; writes reports and returns image paths and vision-review hints for captured output. |
