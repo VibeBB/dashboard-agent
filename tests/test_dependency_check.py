@@ -13,6 +13,7 @@ from scripts.check_dependency_updates import (
     apply_deferrals,
     check_bundled_cross_spawn,
     check_bundled_undici,
+    check_bundled_ws,
     check_dependency_updates,
     check_git_clones,
     check_python_versions,
@@ -493,6 +494,18 @@ def test_check_bundled_undici_reports_required_swap(tmp_path: Path):
     assert not bundled.outdated
     assert "still required" in bundled.note
     assert not by_name["undici"].outdated
+
+
+def test_check_bundled_ws_tracks_pin(tmp_path: Path):
+    (tmp_path / "docker").mkdir()
+    (tmp_path / "docker" / "tools.Dockerfile").write_text(
+        "FROM scratch\nARG WS_VERSION=8.22.0\n", encoding="utf-8"
+    )
+    [status] = check_bundled_ws(
+        tmp_path, fetch_json=lambda _url: {"versions": {"8.22.0": {}, "8.23.1": {}}}
+    )
+    assert (status.name, status.current, status.latest) == ("ws", "8.22.0", "8.23.1")
+    assert status.outdated
 
 
 def test_check_bundled_cross_spawn_tracks_pin(tmp_path: Path):

@@ -1,5 +1,65 @@
 # Dependency update reports
 
+## 2026-12-06 tooling update
+
+- [TypeScript 7.2 nightly](https://github.com/microsoft/TypeScript/compare/6327ae16673fe527482c24c37814a5b55162395d...7141cc0b494f07bdb0171029644c51ac451e267f):
+  retain the existing nightly channel. Adopt module resolution, flow analysis,
+  declaration emit, and compiler performance fixes through the existing
+  typecheck. No language service, declaration API, or configuration changes.
+
+- [Emscripten SDK 7.0.2–7.0.3](https://github.com/emscripten-core/emsdk/compare/7.0.1...7.0.3):
+  adopt the SDK path fixes and rebuild with the pinned compiler. The removed
+  SCons integration, WebGL changes, and new host support do not affect the
+  current WASM build commands. The vendored npm and Emscripten dependencies
+  still need the same-major updates below.
+
+- [Playwright 1.65.2](https://github.com/microsoft/playwright/releases/tag/v1.65.2):
+  adopt the advisory-driven dependency fixes. The patch does not require
+  changes to browser tests or their launch options.
+
+- [Node.js 26.14.0](https://github.com/nodejs/node/releases/tag/v26.14.0):
+  adopt the runtime, npm and test-runner fixes. No new filesystem or HTTP
+  APIs are needed by the browser runtime. Bundled npm 11.21.3 still ships tar
+  7.5.22 and undici 6.29.1; the bundled undici replacement remains necessary.
+
+- [uv 0.13.11](https://github.com/astral-sh/uv/releases/tag/0.13.11),
+  [0.13.12](https://github.com/astral-sh/uv/releases/tag/0.13.12), and
+  [0.13.13](https://github.com/astral-sh/uv/releases/tag/0.13.13): adopt
+  credential selection/redaction, archive extraction, and resolver fixes
+  through the existing required version. Keep preview indexes and lockfile
+  features disabled; no package-index migration or Pyodide build is needed.
+  The managed Python refresh does not change the selected Python minor.
+- [Harden-Runner v2.24.0](https://github.com/step-security/harden-runner/releases/tag/v2.24.0):
+  adopt the network attribution, DNS, and cache-mode fixes without changing
+  network policy or enabling the enterprise Secure Registry.
+- [setup-uv v10.4.1](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.1)
+  and [v10.4.2](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2):
+  adopt the checksum refresh and version-manifest mirror fix. Keep the current
+  mirror policy and resolve the version from the project pin where configured.
+
+- [Trivy 0.77.0](https://github.com/aquasecurity/trivy/compare/v0.76.2...v0.77.0):
+  adopt containerd image export, Node lockfile parsing, and secret detection
+  fixes through the binary update. Keep existing scanners, severities, and
+  exception handling; the new crypto scanner is not enabled.
+- [setup-node 7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0):
+  adopt the Node manifest and token handling fixes. The workflow keeps an
+  stable Node 26 release line and does not opt into alpha releases.
+- [OpenHands SDK and tools 1.66.0](https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.66.0):
+  adopt the pause and condensation fixes for SDK conversations, URL-safe
+  Fernet derivation, and fail-closed settings reads in server builds. Existing
+  encrypted tokens retain the same key bytes. Keep the configured models and
+  gateway metadata behavior; this update does not deploy the remote server.
+
+- [undici 6.29.2](https://github.com/nodejs/undici/compare/v6.29.1...v6.29.2):
+  adopt proxy credential, redirect, and connection handling fixes in bundled
+  npm without changing its vendored major.
+- [cross-spawn 7.1.2](https://github.com/moxystudio/node-cross-spawn/compare/v7.1.0...v7.1.2):
+  adopt the 7.1.1 Windows quoting and 7.1.2 batch resolution fixes. Do not
+  replace the bundled CommonJS API with the upstream 8.x ESM API.
+- [ws 8.23.1](https://github.com/websockets/ws/compare/8.22.0...8.23.1):
+  adopt the cap on automatically queued pongs, stricter handshake parsing,
+  and redirect error fixes in the Emscripten runtime with the existing ws API.
+
 The weekly `Dependency update check` workflow writes a Markdown and JSON report
 to the `dependency-updates` tracking issue. It does not modify dependency pins.
 Review candidates in their source manifests and update the related

@@ -1,6 +1,6 @@
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
-FROM emscripten/emsdk:7.0.1@sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b AS emscripten
+FROM emscripten/emsdk:7.0.3@sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c797a3de04e5e09144a11 AS emscripten
 
 # mruby/mrubyc build stage: mrbc compiles UX .rb sources into bytecode
 # that the Emscripten leg links into the mruby/c WASM VM. Mirrors the
@@ -47,22 +47,21 @@ RUN ruby ./minirake -j"$(nproc)" && cp build/host/bin/mrbc /opt/mruby/bin/mrbc \
 FROM debian:13-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
 
 ARG IMAGE_REVISION=unknown
-ARG NODE_VERSION=26.13.1
-# sha256 of https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz
-ARG NODE_SHA256=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
-# npm bundled with Node 26.13.1 (npm 11.20.0) and with the emsdk stage's
-# node 24.19.0 vendors undici < 6.29.1 (CVE-2026-109383, CVE-2026-109869,
-# CVE-2026-87018); patched in place below from a sha256-verified
-# registry tarball.
-ARG UNDICI_VERSION=6.29.1
-# sha256 of https://registry.npmjs.org/undici/-/undici-6.29.1.tgz
-ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a04f
+ARG NODE_VERSION=26.14.0
+# sha256 of https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz
+ARG NODE_SHA256=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
+# Patch the host and emsdk npm copies from a sha256-verified registry tarball.
+ARG UNDICI_VERSION=6.29.2
+# sha256 of https://registry.npmjs.org/undici/-/undici-6.29.2.tgz
+ARG UNDICI_SHA256=34fa0efc6d579df3d7519bdcd17ada0d9f5dfe5f655b76481a2bd5c9e43e76fb
 # Emscripten tooling (and any bundled npm copy) vendors cross-spawn 7.0.6
 # (CVE-2026-137199); patched in place below from a sha256-verified registry
 # tarball.
-ARG CROSS_SPAWN_VERSION=7.1.0
-# sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz
-ARG CROSS_SPAWN_SHA256=45f2ecc5c1000c8043132b2b69fede0148a67d90ff07ce3eac8da7c74c2d3aa2
+ARG CROSS_SPAWN_VERSION=7.1.2
+# sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz
+ARG CROSS_SPAWN_SHA256=0410553aef3843250cad63603c4d808217ac1ed9f16381879b8617696f64c101
+ARG WS_VERSION=8.23.1
+ARG WS_SHA256=86236e8c3cc4fd2d136d413670efb5b105ebddfbda975f1143b8b0429d584ade
 ARG SERVO_URL=https://github.com/servo/servo/releases/download/v0.8.0/servo-x86_64-linux-gnu.tar.gz
 ARG SERVO_SHA256=02a78892746e69bc39d471da2bb012fd8ce228e464cda5a017334d0e88c61de1
 
@@ -185,7 +184,18 @@ RUN for npm_root in /usr/local/lib/node_modules/npm/node_modules \
         && tar -xzf /tmp/cross-spawn.tgz -C "${target}" --strip-components=1 \
         && grep -F "\"version\": \"${CROSS_SPAWN_VERSION}\"" "${target}/package.json"; \
     done < /tmp/cross-spawn.list \
-    && rm -f /tmp/cross-spawn.tgz /tmp/cross-spawn.list
+    && rm -f /tmp/cross-spawn.tgz /tmp/cross-spawn.list \
+    && curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/ws.tgz "https://registry.npmjs.org/ws/-/ws-${WS_VERSION}.tgz" \
+    && echo "${WS_SHA256}  /tmp/ws.tgz" | sha256sum --check \
+    && target=/emsdk/upstream/emscripten/node_modules/ws \
+    && test -f "${target}/package.json" \
+    && rm -rf "${target}" \
+    && mkdir -p "${target}" \
+    && tar -xzf /tmp/ws.tgz -C "${target}" --strip-components=1 \
+    && grep -F "\"version\": \"${WS_VERSION}\"" "${target}/package.json" \
+    && rm -f /tmp/ws.tgz
 
 RUN curl --fail --location --silent --show-error \
         --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \

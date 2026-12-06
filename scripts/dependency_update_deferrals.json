@@ -12,14 +12,14 @@
       "name": "emscripten/emsdk",
       "latest": "digest-pinned",
       "review_by": "2027-01-03",
-      "reason": "emsdk 7.0.1 vendors npm/emscripten node_modules and a TypeScript go binary (tsc) carrying ~31 Trivy CRITICAL/HIGH findings covered by expiring .trivyignore waivers; re-scan on the next emsdk release and drop cleared waivers."
+      "reason": "Emscripten SDK 7.0.3 still vendors npm and Emscripten dependencies, including ws 8.22.0 and cross-spawn 7.0.6 before patching. Re-scan the rebuilt image and recheck when the SDK incorporates patched dependencies."
     },
     {
       "surface": "docker-base",
       "name": "node",
       "latest": "digest-pinned",
       "review_by": "2027-01-03",
-      "reason": "the verified upstream Node tarball bundles npm's vendored deps (brace-expansion, undici) flagged by Trivy under expiring .trivyignore waivers; re-scan on the next NODE_VERSION bump."
+      "reason": "Node 26.14.0 bundles npm 11.21.3 with tar 7.5.22 and undici 6.29.1. Re-scan on rebuild and recheck on the next NODE_VERSION bump; tar 8 is not compatible with this npm."
     },
     {
       "surface": "python-version",
