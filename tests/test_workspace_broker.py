@@ -12,7 +12,7 @@ import pytest
 
 
 @pytest.mark.parametrize(
-    ("tool", "deadline"), [("dashboard_gates", 14_400), ("dashboard_doctor", 900)]
+    ("tool", "deadline"), [("dashboard_gates", 240), ("dashboard_doctor", 240)]
 )
 def test_worker_deadline_and_container_cleanup(
     monkeypatch: pytest.MonkeyPatch, tool: str, deadline: int
@@ -34,7 +34,8 @@ def test_worker_deadline_and_container_cleanup(
     assert limit == deadline
     assert command[2] == "--name"
     assert cleanup == ["docker", "rm", "-f", command[3]]
-    assert cleanup_limit == 30
+    assert cleanup_limit == 15
+    assert limit + cleanup_limit < 300
 
 
 def test_explicit_host_mode_discovers_tools_from_source(
