@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +37,38 @@ def test_worker_deadline_and_container_cleanup(
     assert cleanup == ["docker", "rm", "-f", command[3]]
     assert cleanup_limit == 15
     assert limit + cleanup_limit < 300
+
+
+def test_host_worker_timeout_kills_worker_process_group(monkeypatch: pytest.MonkeyPatch) -> None:
+    scripts = Path(__file__).resolve().parents[1] / "plugins/dashboard/scripts"
+    monkeypatch.setattr(sys, "path", [str(scripts), *sys.path])
+    broker = importlib.import_module("workspace_broker")
+    killed: list[tuple[int, int]] = []
+
+    class Worker:
+        pid = 42
+
+        def __enter__(self) -> Worker:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            assert killed == [(42, signal.SIGKILL)]
+
+        def communicate(self, payload: str, *, timeout: int) -> None:
+            raise subprocess.TimeoutExpired(payload, timeout)
+
+    def popen(_argv: list[str], *, start_new_session: bool, **_kwargs: object) -> Worker:
+        assert start_new_session
+        return Worker()
+
+    monkeypatch.setattr(broker.subprocess, "Popen", popen)
+
+    def killpg(pid: int, sig: int) -> None:
+        killed.append((pid, sig))
+
+    monkeypatch.setattr(broker.os, "killpg", killpg)
+    with pytest.raises(RuntimeError, match="240-second deadline"):
+        broker.run_worker(["python", "-I"], {"method": "tools/call"})
 
 
 def test_explicit_host_mode_discovers_tools_from_source(

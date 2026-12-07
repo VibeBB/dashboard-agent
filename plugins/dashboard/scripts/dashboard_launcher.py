@@ -474,6 +474,7 @@ def _serve_mcp() -> int:
                 "source, workspace, worker = sys.argv[1:4]; "
                 "sys.path.insert(0, source); "
                 "os.chdir(workspace); os.environ['OPENHANDS_PROJECT_DIR'] = workspace; "
+                "os.environ['DASHBOARD_HOST_MCP_WORKER'] = '1'; "
                 "sys.argv = ['-c', *sys.argv[4:]]; exec(worker)",
                 str(host_source),
                 host_directory,

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import sys
 import uuid
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 from typing import Any, cast
 
@@ -68,19 +71,44 @@ def plugin_version(plugin_root: Path) -> str:
     return str(manifest["version"])
 
 
+def _run_host_worker(
+    argv: list[str], payload: str, timeout: int
+) -> subprocess.CompletedProcess[str]:
+    with subprocess.Popen(
+        argv,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        start_new_session=True,
+    ) as process:
+        try:
+            stdout, _ = process.communicate(payload, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+            raise
+        return subprocess.CompletedProcess(argv, process.returncode, stdout)
+
+
 def run_worker(argv: list[str], request: dict[str, object]) -> dict[str, Any]:
     timeout = 240
     container = f"vibebb-dashboard-worker-{uuid.uuid4().hex}" if argv[1:2] == ["run"] else None
     command = [*argv[:2], "--name", container, *argv[2:]] if container else argv
+    payload = json.dumps(request)
     try:
-        completed = subprocess.run(
-            command,
-            input=json.dumps(request),
-            stdout=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            check=False,
-            timeout=timeout,
+        completed = (
+            _run_host_worker(command, payload, timeout)
+            if container is None
+            else subprocess.run(
+                command,
+                input=payload,
+                stdout=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                check=False,
+                timeout=timeout,
+            )
         )
     except subprocess.TimeoutExpired:
         if container is not None:
