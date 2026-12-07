@@ -49,10 +49,12 @@ def _plugin_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
-def _source_candidates(plugin_root: Path) -> list[Path]:
+def _source_candidates(plugin_root: Path, *, prefer_checkout: bool = False) -> list[Path]:
     candidates: list[Path] = []
     if os.environ.get("DASHBOARD_SRC"):
         candidates.append(Path(os.environ["DASHBOARD_SRC"]))
+    if prefer_checkout:
+        candidates.append(plugin_root.parents[1] / "src")
     for home in (Path.home(), Path(os.environ.get("HOME", str(Path.home())))):
         cache = home / ".openhands" / "cache" / "extensions"
         if cache.is_dir():
@@ -79,8 +81,8 @@ def _checkout_layout(plugin_root: Path) -> bool:
     ).is_file()
 
 
-def resolve_source(plugin_root: Path) -> Path | None:
-    for candidate in _source_candidates(plugin_root):
+def resolve_source(plugin_root: Path, *, prefer_checkout: bool = False) -> Path | None:
+    for candidate in _source_candidates(plugin_root, prefer_checkout=prefer_checkout):
         if (candidate / "dashboard" / "__init__.py").is_file():
             return candidate.resolve()
     return None
@@ -455,7 +457,9 @@ def _image_ready(
 
 def _serve_mcp() -> int:
     plugin_root = _plugin_root()
-    source = resolve_source(plugin_root) if _checkout_layout(plugin_root) else None
+    source = (
+        resolve_source(plugin_root, prefer_checkout=True) if _checkout_layout(plugin_root) else None
+    )
 
     def command(workspace: Path | None) -> list[str]:
         mode = os.environ.get("DASHBOARD_LAUNCH_MODE", "docker")
