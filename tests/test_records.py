@@ -1068,6 +1068,30 @@ def test_records_policy_matches_core() -> None:
         assert any(f'require_records.py" {mode}' in c for c in commands)
 
 
+@pytest.mark.parametrize(("target", "expected"), [("doc", 0), ("dashboard", 2), (None, 0)])
+def test_stop_counts_only_responses_to_its_own_ux_requests(
+    workspace: Path, target: str | None, expected: int
+) -> None:
+    assert _hook("session-start", workspace).returncode == 0
+    liaison = workspace / "liaison"
+    liaison.mkdir()
+    if target is not None:
+        (liaison / "launch.ux-request.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 2,
+                    "system": "ux-creator",
+                    "id": "launch",
+                    "target_agent": target,
+                }
+            ),
+            encoding="utf-8",
+        )
+    (liaison / "launch.ux-response.json").write_text("{}", encoding="utf-8")
+    result = _hook("stop", workspace)
+    assert result.returncode == expected, result.stdout
+
+
 # --- blind guard ---------------------------------------------------------------
 
 
