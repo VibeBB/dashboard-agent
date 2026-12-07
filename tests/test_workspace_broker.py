@@ -3,11 +3,38 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import pytest
+
+
+@pytest.mark.parametrize(
+    ("tool", "deadline"), [("dashboard_gates", 14_400), ("dashboard_doctor", 900)]
+)
+def test_worker_deadline_and_container_cleanup(
+    monkeypatch: pytest.MonkeyPatch, tool: str, deadline: int
+) -> None:
+    scripts = Path(__file__).resolve().parents[1] / "plugins/dashboard/scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    broker = importlib.import_module("workspace_broker")
+    calls: list[tuple[list[str], int]] = []
+
+    def run(command: list[str], *, timeout: int, **_kwargs: object) -> None:
+        calls.append((command, timeout))
+        if command[1] == "run":
+            raise subprocess.TimeoutExpired(command, timeout)
+
+    monkeypatch.setattr(broker.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match=f"{deadline}-second deadline"):
+        broker.run_worker(["docker", "run", "--rm", "tools:test"], {"params": {"name": tool}})
+    [(command, limit), (cleanup, cleanup_limit)] = calls
+    assert limit == deadline
+    assert command[2] == "--name"
+    assert cleanup == ["docker", "rm", "-f", command[3]]
+    assert cleanup_limit == 30
 
 
 def test_explicit_host_mode_discovers_tools_from_source(
