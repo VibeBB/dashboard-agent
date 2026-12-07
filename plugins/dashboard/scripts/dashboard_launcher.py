@@ -458,8 +458,25 @@ def _serve_mcp() -> int:
     source = resolve_source(plugin_root) if _checkout_layout(plugin_root) else None
 
     def command(workspace: Path | None) -> list[str]:
-        if os.environ.get("DASHBOARD_LAUNCH_MODE", "docker") != "docker":
-            raise RuntimeError("MCP tools require Docker")
+        mode = os.environ.get("DASHBOARD_LAUNCH_MODE", "docker")
+        if mode == "host":
+            host_source = _host_source()
+            host_directory = str(workspace) if workspace is not None else "/tmp"
+            return [
+                sys.executable,
+                "-I",
+                "-c",
+                "import os, sys; "
+                "source, workspace, worker = sys.argv[1:4]; "
+                "sys.path.insert(0, source); "
+                "os.chdir(workspace); os.environ['OPENHANDS_PROJECT_DIR'] = workspace; "
+                "sys.argv = ['-c', *sys.argv[4:]]; exec(worker)",
+                str(host_source),
+                host_directory,
+                *workspace_broker.worker_args(_MODULES["mcp_server"])[2:],
+            ]
+        if mode != "docker":
+            raise RuntimeError(f"DASHBOARD_LAUNCH_MODE must be docker or host (got {mode!r})")
         docker = shutil.which("docker")
         if docker is None:
             raise RuntimeError("MCP tools require Docker on PATH")

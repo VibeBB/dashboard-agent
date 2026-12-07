@@ -10,6 +10,23 @@ from types import ModuleType
 import pytest
 
 
+def test_explicit_host_mode_discovers_tools_from_source(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "plugins/dashboard/scripts"))
+    launcher = importlib.import_module("dashboard_launcher")
+    monkeypatch.setenv("DASHBOARD_LAUNCH_MODE", "host")
+    monkeypatch.setenv("DASHBOARD_SRC", str(root / "src"))
+    request = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    monkeypatch.setattr(sys, "stdin", io.StringIO(request + "\n"))
+    monkeypatch.setattr(sys, "argv", ["dashboard_launcher.py", "mcp_server"])
+    assert launcher.main() == 0
+    tools = json.loads(capsys.readouterr().out)["result"]["tools"]
+    doctor = next(tool for tool in tools if tool["name"] == "dashboard_doctor")
+    assert "workspace" in doctor["inputSchema"]["required"]
+
+
 @pytest.mark.parametrize(
     "selection",
     [
