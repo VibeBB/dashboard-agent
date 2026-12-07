@@ -74,21 +74,39 @@ def plugin_version(plugin_root: Path) -> str:
 def _run_host_worker(
     argv: list[str], payload: str, timeout: int
 ) -> subprocess.CompletedProcess[str]:
-    with subprocess.Popen(
-        argv,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
-        start_new_session=True,
-    ) as process:
-        try:
-            stdout, _ = process.communicate(payload, timeout=timeout)
-        except subprocess.TimeoutExpired:
+    shutdown: int | None = None
+    process: subprocess.Popen[str] | None = None
+
+    def terminate(signum: int, _frame: object) -> None:
+        nonlocal shutdown
+        shutdown = 128 + signum
+        if process is not None:
             with suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGKILL)
-            raise
-        return subprocess.CompletedProcess(argv, process.returncode, stdout)
+
+    previous = signal.signal(signal.SIGTERM, terminate)
+    try:
+        with subprocess.Popen(
+            argv,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            start_new_session=True,
+        ) as process:
+            try:
+                if shutdown is not None:
+                    raise SystemExit(shutdown)
+                stdout, _ = process.communicate(payload, timeout=timeout)
+            except BaseException:
+                with suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGKILL)
+                raise
+            if shutdown is not None:
+                raise SystemExit(shutdown)
+            return subprocess.CompletedProcess(argv, process.returncode, stdout)
+    finally:
+        signal.signal(signal.SIGTERM, previous)
 
 
 def run_worker(argv: list[str], request: dict[str, object]) -> dict[str, Any]:

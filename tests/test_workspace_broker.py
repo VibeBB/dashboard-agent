@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import select
 import signal
 import subprocess
 import sys
@@ -19,7 +20,7 @@ def test_worker_deadline_and_container_cleanup(
     monkeypatch: pytest.MonkeyPatch, tool: str, deadline: int
 ) -> None:
     scripts = Path(__file__).resolve().parents[1] / "plugins/dashboard/scripts"
-    monkeypatch.syspath_prepend(str(scripts))
+    monkeypatch.setattr(sys, "path", [str(scripts), *sys.path])
     broker = importlib.import_module("workspace_broker")
     calls: list[tuple[list[str], int]] = []
 
@@ -71,11 +72,42 @@ def test_host_worker_timeout_kills_worker_process_group(monkeypatch: pytest.Monk
         broker.run_worker(["python", "-I"], {"method": "tools/call"})
 
 
+def test_sigterm_during_host_request_stops_worker_and_descendant() -> None:
+    scripts = Path(__file__).resolve().parents[1] / "plugins/dashboard/scripts"
+    worker = (
+        "import subprocess, sys; "
+        "subprocess.run([sys.executable, '-c', "
+        "'import sys, time; print(\"ready\", file=sys.stderr, flush=True); time.sleep(60)'])"
+    )
+    broker = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
+        "from workspace_broker import run_worker; "
+        "run_worker([sys.executable, '-c', sys.argv[2]], {})"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-c", broker, str(scripts), worker],
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as process:
+        assert process.stderr is not None
+        try:
+            ready, _, _ = select.select([process.stderr], [], [], 5)
+            assert ready
+            assert process.stderr.readline() == "ready\n"
+            process.terminate()
+            process.communicate(timeout=5)
+            assert process.returncode == 128 + signal.SIGTERM
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+
+
 def test_explicit_host_mode_discovers_tools_from_source(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     root = Path(__file__).resolve().parents[1]
-    monkeypatch.syspath_prepend(str(root / "plugins/dashboard/scripts"))
+    monkeypatch.setattr(sys, "path", [str(root / "plugins/dashboard/scripts"), *sys.path])
     launcher = importlib.import_module("dashboard_launcher")
     monkeypatch.setenv("DASHBOARD_LAUNCH_MODE", "host")
     monkeypatch.setenv("DASHBOARD_SRC", str(root / "src"))
@@ -122,7 +154,11 @@ def test_mcp_workspace_binding(
     monkeypatch.setattr(sys, "path", [str(scripts), *sys.path])
     module: ModuleType = importlib.import_module("dashboard_launcher")
     development = selection in {"development_source", "checkout_source"}
-    monkeypatch.setattr(module, "_checkout_layout", lambda _root: development)
+
+    def _checkout_layout(_root: Path) -> bool:
+        return development
+
+    monkeypatch.setattr(module, "_checkout_layout", _checkout_layout)
     checkout = tmp_path / "checkout"
     if selection == "checkout_source":
         plugin = checkout / "plugins/dashboard"
