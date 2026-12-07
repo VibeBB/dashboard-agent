@@ -22,6 +22,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 import dashboard_release_image  # noqa: E402
+import workspace_broker  # noqa: E402
 
 _MODULES = {"mcp_server": "dashboard.mcp_server"}
 ISOLATED_NETWORK = "dashboard-isolated"
@@ -237,7 +238,14 @@ def _container_user() -> str:
     return f"{os.getuid()}:{os.getgid()}"
 
 
-def _docker(image: str, source: Path | None, command: list[str]) -> list[str]:
+def _docker(
+    image: str,
+    source: Path | None,
+    command: list[str],
+    *,
+    broker: bool = False,
+    workspace_path: Path | None = None,
+) -> list[str]:
     workspace = Path(os.environ.get("OPENHANDS_PROJECT_DIR") or Path.cwd()).resolve()
     cwd = Path.cwd().resolve()
     workdir = cwd if cwd == workspace or workspace in cwd.parents else workspace
@@ -255,19 +263,27 @@ def _docker(image: str, source: Path | None, command: list[str]) -> list[str]:
         "no-new-privileges",
         "--user",
         _container_user(),
-        "-v",
-        f"{workspace}:{workspace}",
-        "-w",
-        str(workdir),
+        *(
+            workspace_broker.workspace_args(workspace_path)
+            if broker
+            else [
+                "-v",
+                f"{workspace}:{workspace}",
+                "-w",
+                str(workdir),
+            ]
+        ),
     ]
     if source is not None:
         argv.extend(
             ["-v", f"{source}:/opt/dashboard/src:ro", "-e", "PYTHONPATH=/opt/dashboard/src"]
         )
     for key, value in os.environ.items():
+        if broker and key == "OPENHANDS_PROJECT_DIR":
+            continue
         if key == "TMPDIR" or key.startswith(("OPENHANDS_", "DASHBOARD_")):
             argv.extend(["-e", f"{key}={value}"])
-    if "OPENHANDS_PROJECT_DIR" not in os.environ:
+    if not broker and "OPENHANDS_PROJECT_DIR" not in os.environ:
         argv.extend(["-e", f"OPENHANDS_PROJECT_DIR={workspace}"])
     return [*argv, image, *command]
 
@@ -432,8 +448,41 @@ def _image_ready(
     )
 
 
+def _serve_mcp() -> int:
+    plugin_root = Path(__file__).resolve().parents[1]
+
+    def command(workspace: Path | None) -> list[str]:
+        if os.environ.get("DASHBOARD_LAUNCH_MODE", "docker") != "docker":
+            raise RuntimeError("MCP tools require Docker")
+        docker = shutil.which("docker")
+        if docker is None:
+            raise RuntimeError("MCP tools require Docker on PATH")
+        pin = image_pin(plugin_root)
+        if pin is None:
+            raise RuntimeError("no tools image is pinned")
+        image = pin["ref"]
+        if not _image_ready(
+            pin, pull=False, override=bool(os.environ.get("DASHBOARD_TOOLS_IMAGE"))
+        ):
+            raise RuntimeError("dashboard tools image is not pulled; run prewarm")
+        ensure_isolated_network(docker)
+        return _docker(
+            image,
+            None,
+            ["python", *workspace_broker.worker_args(_MODULES["mcp_server"])],
+            broker=True,
+            workspace_path=workspace,
+        )
+
+    return workspace_broker.serve(
+        "dashboard", workspace_broker.plugin_version(plugin_root), command
+    )
+
+
 def main() -> int:
     arguments = sys.argv[1:]
+    if arguments and arguments[0] == "mcp_server":
+        return _serve_mcp()
     if not arguments:
         print(
             "usage: dashboard_launcher.py {mcp_server|prewarm|<dashboard command>}", file=sys.stderr

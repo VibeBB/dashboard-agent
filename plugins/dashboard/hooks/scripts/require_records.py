@@ -685,7 +685,10 @@ def stop(payload: dict[str, Any], policy: dict[str, Any], root: Path) -> int:
     more = len(problems) - len(listed)
     body = "\n".join(f"- {compact_hook_text(item, 240)}" for item in listed)
     if more > 0:
-        body += f"\n- ... and {more} more; see {marker_path.with_suffix('.status.json').relative_to(root)}"
+        body += (
+            f"\n- ... and {more} more; see "
+            f"{marker_path.with_suffix('.status.json').relative_to(root)}"
+        )
     hint = compact_hook_text(str(policy.get("record_hint") or ""), 320)
     if deny:
         message = (
