@@ -22,6 +22,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 import dashboard_release_image  # noqa: E402
+import workspace_broker  # noqa: E402
 
 _MODULES = {"mcp_server": "dashboard.mcp_server"}
 ISOLATED_NETWORK = "dashboard-isolated"
@@ -48,10 +49,12 @@ def _plugin_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
-def _source_candidates(plugin_root: Path) -> list[Path]:
+def _source_candidates(plugin_root: Path, *, prefer_checkout: bool = False) -> list[Path]:
     candidates: list[Path] = []
     if os.environ.get("DASHBOARD_SRC"):
         candidates.append(Path(os.environ["DASHBOARD_SRC"]))
+    if prefer_checkout:
+        candidates.append(plugin_root.parents[1] / "src")
     for home in (Path.home(), Path(os.environ.get("HOME", str(Path.home())))):
         cache = home / ".openhands" / "cache" / "extensions"
         if cache.is_dir():
@@ -71,8 +74,15 @@ def _source_candidates(plugin_root: Path) -> list[Path]:
     return candidates
 
 
-def resolve_source(plugin_root: Path) -> Path | None:
-    for candidate in _source_candidates(plugin_root):
+def _checkout_layout(plugin_root: Path) -> bool:
+    repo_root = plugin_root.parents[1]
+    return (repo_root / ".git").exists() and (
+        repo_root / "docker/dashboard-tools.Dockerfile"
+    ).is_file()
+
+
+def resolve_source(plugin_root: Path, *, prefer_checkout: bool = False) -> Path | None:
+    for candidate in _source_candidates(plugin_root, prefer_checkout=prefer_checkout):
         if (candidate / "dashboard" / "__init__.py").is_file():
             return candidate.resolve()
     return None
@@ -128,9 +138,7 @@ def image_pin(plugin_root: Path) -> ImagePin | None:
         return {"ref": explicit, "image": None, "digest": None, "attestation": None}
     plugin_json = plugin_root / ".plugin/plugin.json"
     repo_root = plugin_root.parent.parent
-    development = (repo_root / ".git").exists() and (
-        repo_root / "docker/dashboard-tools.Dockerfile"
-    ).is_file()
+    development = _checkout_layout(plugin_root)
     if plugin_json.is_file():
         image = (
             dashboard_release_image.resolve_checkout(plugin_json, repo_root)
@@ -237,7 +245,14 @@ def _container_user() -> str:
     return f"{os.getuid()}:{os.getgid()}"
 
 
-def _docker(image: str, source: Path | None, command: list[str]) -> list[str]:
+def _docker(
+    image: str,
+    source: Path | None,
+    command: list[str],
+    *,
+    broker: bool = False,
+    workspace_path: Path | None = None,
+) -> list[str]:
     workspace = Path(os.environ.get("OPENHANDS_PROJECT_DIR") or Path.cwd()).resolve()
     cwd = Path.cwd().resolve()
     workdir = cwd if cwd == workspace or workspace in cwd.parents else workspace
@@ -255,19 +270,27 @@ def _docker(image: str, source: Path | None, command: list[str]) -> list[str]:
         "no-new-privileges",
         "--user",
         _container_user(),
-        "-v",
-        f"{workspace}:{workspace}",
-        "-w",
-        str(workdir),
+        *(
+            workspace_broker.workspace_args(workspace_path)
+            if broker
+            else [
+                "-v",
+                f"{workspace}:{workspace}",
+                "-w",
+                str(workdir),
+            ]
+        ),
     ]
     if source is not None:
         argv.extend(
             ["-v", f"{source}:/opt/dashboard/src:ro", "-e", "PYTHONPATH=/opt/dashboard/src"]
         )
     for key, value in os.environ.items():
+        if broker and key == "OPENHANDS_PROJECT_DIR":
+            continue
         if key == "TMPDIR" or key.startswith(("OPENHANDS_", "DASHBOARD_")):
             argv.extend(["-e", f"{key}={value}"])
-    if "OPENHANDS_PROJECT_DIR" not in os.environ:
+    if not broker and "OPENHANDS_PROJECT_DIR" not in os.environ:
         argv.extend(["-e", f"OPENHANDS_PROJECT_DIR={workspace}"])
     return [*argv, image, *command]
 
@@ -432,8 +455,62 @@ def _image_ready(
     )
 
 
+def _serve_mcp() -> int:
+    plugin_root = _plugin_root()
+    source = (
+        resolve_source(plugin_root, prefer_checkout=True) if _checkout_layout(plugin_root) else None
+    )
+
+    def command(workspace: Path | None) -> list[str]:
+        mode = os.environ.get("DASHBOARD_LAUNCH_MODE", "docker")
+        if mode == "host":
+            host_source = _host_source()
+            host_directory = str(workspace) if workspace is not None else "/tmp"
+            return [
+                sys.executable,
+                "-I",
+                "-c",
+                "import os, sys; "
+                "source, workspace, worker = sys.argv[1:4]; "
+                "sys.path.insert(0, source); "
+                "os.chdir(workspace); os.environ['OPENHANDS_PROJECT_DIR'] = workspace; "
+                "os.environ['DASHBOARD_HOST_MCP_WORKER'] = '1'; "
+                "sys.argv = ['-c', *sys.argv[4:]]; exec(worker)",
+                str(host_source),
+                host_directory,
+                *workspace_broker.worker_args(_MODULES["mcp_server"])[2:],
+            ]
+        if mode != "docker":
+            raise RuntimeError(f"DASHBOARD_LAUNCH_MODE must be docker or host (got {mode!r})")
+        docker = shutil.which("docker")
+        if docker is None:
+            raise RuntimeError("MCP tools require Docker on PATH")
+        pin = image_pin(plugin_root)
+        if pin is None:
+            raise RuntimeError("no tools image is pinned")
+        image = pin["ref"]
+        if not _image_ready(
+            pin, pull=False, override=bool(os.environ.get("DASHBOARD_TOOLS_IMAGE"))
+        ):
+            raise RuntimeError("dashboard tools image is not pulled; run prewarm")
+        ensure_isolated_network(docker)
+        return _docker(
+            image,
+            None if pin.get("release_verified") else source,
+            ["python", *workspace_broker.worker_args(_MODULES["mcp_server"])],
+            broker=True,
+            workspace_path=workspace,
+        )
+
+    return workspace_broker.serve(
+        "dashboard", workspace_broker.plugin_version(plugin_root), command
+    )
+
+
 def main() -> int:
     arguments = sys.argv[1:]
+    if arguments and arguments[0] == "mcp_server":
+        return _serve_mcp()
     if not arguments:
         print(
             "usage: dashboard_launcher.py {mcp_server|prewarm|<dashboard command>}", file=sys.stderr

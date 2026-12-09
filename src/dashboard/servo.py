@@ -182,6 +182,7 @@ def _smoke_once(generated_dir: Path, log_path: Path, attempt: int) -> SmokeResul
         session_id: str | None = None
         runtime_dir: Path | None = None
         cache_dir: Path | None = None
+        separate_group = os.environ.get("DASHBOARD_HOST_MCP_WORKER") != "1"
         try:
             runtime_dir = Path(tempfile.mkdtemp(prefix="dashboard-servo-runtime-"))
             runtime_dir.chmod(0o700)
@@ -201,7 +202,7 @@ def _smoke_once(generated_dir: Path, log_path: Path, attempt: int) -> SmokeResul
                 ],
                 stdout=log,
                 stderr=subprocess.STDOUT,
-                start_new_session=True,
+                start_new_session=separate_group,
                 env=servo_env,
             )
             webdriver = f"http://127.0.0.1:{webdriver_port}"
@@ -417,11 +418,17 @@ def _smoke_once(generated_dir: Path, log_path: Path, attempt: int) -> SmokeResul
                 if process is not None:
                     try:
                         if process.poll() is None:
-                            os.killpg(process.pid, signal.SIGTERM)
+                            if separate_group:
+                                os.killpg(process.pid, signal.SIGTERM)
+                            else:
+                                process.terminate()
                         process.wait(timeout=5)
                     except subprocess.TimeoutExpired:
                         with suppress(OSError):
-                            os.killpg(process.pid, signal.SIGKILL)
+                            if separate_group:
+                                os.killpg(process.pid, signal.SIGKILL)
+                            else:
+                                process.kill()
                         process.wait(timeout=5)
                     except OSError:
                         pass

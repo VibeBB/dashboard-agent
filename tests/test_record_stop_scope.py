@@ -325,6 +325,25 @@ def test_session_start_exposes_native_record_context(
     assert "delegated agent" in context
 
 
+def test_stop_bounds_context_but_preserves_full_status(
+    hook: ModuleType,
+    policy: dict[str, Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    problems = tuple(f"problem {i} " + "p" * 1_000 for i in range(20))
+    monkeypatch.setattr(hook, "problems_for", partial(_problems, problems=problems))
+    assert hook.stop({"session_id": "current"}, policy, tmp_path) == 2
+    data = json.loads(capsys.readouterr().out)
+    assert len(data["reason"]) < 1_500
+    assert "15 more" in data["reason"]
+    status = json.loads(
+        (tmp_path / "observations/owner/records-status.json").read_text(encoding="utf-8")
+    )
+    assert status["problems"] == list(problems)
+
+
 def test_delegated_agent_start_does_not_recall_review_prose(
     hook: ModuleType,
     tmp_path: Path,
