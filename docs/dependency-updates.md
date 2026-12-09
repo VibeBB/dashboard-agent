@@ -82,7 +82,7 @@
 - [setup-node 7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0):
   adopt the Node manifest and token handling fixes. The workflow keeps an
   stable Node 26 release line and does not opt into alpha releases.
-- [OpenHands SDK and tools 1.66.0](https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.66.0):
+- [OpenHands SDK and tools 1.67.0](https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.67.0):
   adopt the pause and condensation fixes for SDK conversations, URL-safe
   Fernet derivation, and fail-closed settings reads in server builds. Existing
   encrypted tokens retain the same key bytes. Keep the configured models and

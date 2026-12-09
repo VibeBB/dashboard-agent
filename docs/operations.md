@@ -22,7 +22,7 @@ registered workspace. Do not register workspaces that this agent must not access
 
 The exact audited IDs in the bundled Node block of `.trivyignore`
 expire **2026-12-20**. The affected packages are tar 7.5.16 and 7.5.22.
-Source: Emscripten SDK 7.0.3 and Node 26.14.0 bundled npm.
+Source: Emscripten SDK 7.0.3 and Node 26.15.0 bundled npm.
 
 The tar fixes require 7.5.24, 8.0.0, or 8.0.2 depending on the ID.
 Forcing tar 8 into npm is incompatible.
@@ -401,3 +401,9 @@ When sweeping dependencies to latest releases:
   Python lockfiles regenerated with current compatible transitive versions.
   Full changelog review:
   [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md).
+
+- 2026-12-10: Dependency sweep. sdk/tools `==1.66.0` -> `==1.67.0`,
+  codeql-action v4.39.5 -> v4.39.6; Python lockfiles regenerated without a
+  broad transitive upgrade. Repo-specific update: TypeScript dev snapshot 7.2.0-dev.20261206.1 -> 7.2.0-dev.20261209.1.
+  Full changelog review:
+  [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md).

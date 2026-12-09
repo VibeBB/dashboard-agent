@@ -47,9 +47,9 @@ RUN ruby ./minirake -j"$(nproc)" && cp build/host/bin/mrbc /opt/mruby/bin/mrbc \
 FROM debian:13-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
 
 ARG IMAGE_REVISION=unknown
-ARG NODE_VERSION=26.14.0
-# sha256 of https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz
-ARG NODE_SHA256=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
+ARG NODE_VERSION=26.15.0
+# sha256 of https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz
+ARG NODE_SHA256=8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
 # Patch the host and emsdk npm copies from a sha256-verified registry tarball.
 ARG UNDICI_VERSION=6.29.2
 # sha256 of https://registry.npmjs.org/undici/-/undici-6.29.2.tgz
@@ -98,6 +98,10 @@ RUN for attempt in 1 2 3 4 5; do \
             ca-certificates \
             curl \
             git \
+            # Ships in the digest-pinned base image; listed so apt upgrades it to
+            # the security build (CVE-2026-136270, fixed in 2.41-12+deb13u6).
+            libc-bin \
+            libc6 \
             python3 \
             python3-venv \
             libdbus-1-3 \

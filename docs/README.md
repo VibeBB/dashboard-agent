@@ -36,6 +36,7 @@
 - [SDK v1.63.1 feature evaluation](research/sdk-v1.63.1-feature-evaluation.md)
 - [SDK v1.64.1 feature evaluation](research/sdk-v1.64.1-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
+- [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [AgentCanvas Apps evaluation](research/canvas-apps-evaluation.md)
 - [Agent Canvas v1.25 feature evaluation](research/ac-v1.25-feature-evaluation.md)
 

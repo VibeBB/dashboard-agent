@@ -12,7 +12,7 @@
       "name": "node",
       "latest": "digest-pinned",
       "review_by": "2027-01-03",
-      "reason": "Node 26.14.0 bundles npm 11.21.3 with tar 7.5.22 and undici 6.29.1. Re-scan on rebuild and recheck on the next NODE_VERSION bump; tar 8 is not compatible with this npm."
+      "reason": "Node 26.15.0 bundles npm 11.21.3 with tar 7.5.22 and undici 6.29.1. Re-scan on rebuild and recheck on the next NODE_VERSION bump; tar 8 is not compatible with this npm."
     },
     {
       "surface": "python-version",
