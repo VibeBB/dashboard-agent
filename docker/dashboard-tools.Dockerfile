@@ -48,7 +48,7 @@ FROM debian:13-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c5
 
 ARG IMAGE_REVISION=unknown
 ARG NODE_VERSION=26.15.0
-# sha256 of https://nodejs.org/dist/v26.14.0/node-v26.15.0-linux-x64.tar.xz
+# sha256 of https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz
 ARG NODE_SHA256=8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
 # Patch the host and emsdk npm copies from a sha256-verified registry tarball.
 ARG UNDICI_VERSION=6.29.2
