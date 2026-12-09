@@ -22,7 +22,7 @@ registered workspace. Do not register workspaces that this agent must not access
 
 The exact audited IDs in the bundled Node block of `.trivyignore`
 expire **2026-12-20**. The affected packages are tar 7.5.16 and 7.5.22.
-Source: Emscripten SDK 7.0.3 and Node 26.14.0 bundled npm.
+Source: Emscripten SDK 7.0.3 and Node 26.15.0 bundled npm.
 
 The tar fixes require 7.5.24, 8.0.0, or 8.0.2 depending on the ID.
 Forcing tar 8 into npm is incompatible.
