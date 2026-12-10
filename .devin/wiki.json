@@ -94,7 +94,7 @@
       "purpose": "Parent page for the authoritative contracts, generated projections, provenance envelopes, sister liaison, and record protocols that define the repository's data flow.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.dash.json`, `examples/bench-meter/bench-meter.dash.json`, `src/dashboard/interchange.py`, `src/dashboard/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/contract.py` — The dashboard contract is the source of truth for generated applications. | `src/dashboard/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module…"
+          "content": "Primary sources: `src/dashboard/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.dash.json`, `examples/bench-meter/bench-meter.dash.json`, `src/dashboard/interchange.py`, `src/dashboard/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "This is a router page, not a duplicate of the child pages. State the central rule that inputs are authoritative and generated artifacts are projections, then direct readers to the exact child for each protocol family."
@@ -102,14 +102,15 @@
         {
           "content": "Use a compact flow diagram or ordered chain if useful: authoritative input -> validation -> deterministic projection/gate -> report/evidence -> sister handoff -> record/reconciliation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Authoritative Contract Schema",
       "purpose": "Document the versioned DashboardContract, widgets/panels/protocol bindings, platform capabilities, validation strictness, examples, and how contract data drives generated apps.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.dash.json`, `examples/bench-meter/bench-meter.dash.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/contract.py` — The dashboard contract is the source of truth for generated applications."
+          "content": "Primary sources: `src/dashboard/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.dash.json`, `examples/bench-meter/bench-meter.dash.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The contract is the source of truth for generated dashboard code and protocol exports. It is not a screenshot or a loose UI sketch; downstream runtime and verification artifacts must trace back to it."
@@ -125,7 +126,7 @@
       "purpose": "Catalog generated outputs, manifests, reports, provenance sidecars, hash bindings, determinism requirements, and the rule that generated artifacts are regenerated rather than edited.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/generate.py`, `src/dashboard/protocol.py`, `src/dashboard/report.py`, `src/dashboard/interchange.py`, `src/dashboard/screenshots.py`, `src/dashboard/servo.py`, `src/dashboard/wasm.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/generate.py` — Deterministic static dashboard projection. | `src/dashboard/report.py` — Stable JSON and Markdown serialization for dashboard gate reports. | `src/dashboard/screenshots.py` — Deterministic Chromium screenshots of generated dashboards."
+          "content": "Primary sources: `src/dashboard/generate.py`, `src/dashboard/protocol.py`, `src/dashboard/report.py`, `src/dashboard/interchange.py`, `src/dashboard/screenshots.py`, `src/dashboard/servo.py`, `src/dashboard/wasm.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Be precise about artifact classes: byte-deterministic projections, verdict reports, image/render outputs, and append-only evidence are not interchangeable. A hash or manifest proves identity and freshness, not correctness by itself."
@@ -141,7 +142,7 @@
       "purpose": "Document imports, exports, interchange envelopes, SLP v2 request/response lifecycle, response reconciliation, ownership rules, and the prohibition on importing sister Python packages.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/interchange.py`, `src/dashboard/protocol.py`, `src/dashboard/requests.py`, `src/dashboard/liaison.py`, `src/dashboard/_envelope.py`, `docs/sister-cooperation.md`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/requests.py` — Sibling change requests; dashboard never edits another agent's inputs. | `src/dashboard/liaison.py` — Dashboard-local validation for Sister Liaison Protocol v2. | `src/dashboard/_envelope.py` — Interchange envelope v3: a provenance sidecar beside each sister artifact. The producer writes ``<artifact>.provenance.json`` next to the artifact it hands to a sister: the artifact's sha256, the sources it was projected from (workspace-relative path +…"
+          "content": "Primary sources: `src/dashboard/interchange.py`, `src/dashboard/protocol.py`, `src/dashboard/requests.py`, `src/dashboard/liaison.py`, `src/dashboard/_envelope.py`, `docs/sister-cooperation.md`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Distinguish transport validation from semantic completion. `answered` means a response exists and parses; `done` or equivalent completion requires the responder's declared status, passing gate evidence, artifact hashes, and reconciliation. Also distinguish change requests from direct edits: sisters never edit each other's authoritative inputs."
@@ -157,7 +158,7 @@
       "purpose": "Explain VRP v2 decisions, impressions, vision reviews, read receipts, reconciles, hash chaining/deduplication, blind-review isolation, and why advisory records never override deterministic gates.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/records.py`, `src/dashboard/_vrp.py`, `docs/records-and-vision.md`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module… | `src/dashboard/_vrp.py` — VibeBB Record Protocol (VRP) v2 — stdlib rules shared by every plugin. Append-only JSONL logs live under ``<records_dir>`` (from the plugin's ``hooks/records-policy.json``, normally ``observations/<plugin>``): * ``decisions.jsonl`` — design decisions with…"
+          "content": "Primary sources: `src/dashboard/records.py`, `src/dashboard/_vrp.py`, `docs/records-and-vision.md`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Records are evidence and audit history, not verdict authority. Vision observations must be bound to a concrete artifact and hash where required; blind reviewers must not read earlier impressions. Missing records create record debt or review gaps but do not magically invalidate a deterministic artifact unless the repository's hook/gate says so."
@@ -181,36 +182,24 @@
         {
           "content": "Use the child pages rather than embedding every module. Highlight where standard-library-only code is required and where pydantic/mcp or external subprocesses are allowed."
         }
-      ]
-    },
-    {
-      "title": "CLI and Doctor Surface",
-      "purpose": "Document command-line entry points, doctor/environment probes, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach the CLI.",
-      "page_notes": [
-        {
-          "content": "Primary sources: `src/dashboard/cli.py`, `src/dashboard/doctor.py`, `src/dashboard/service.py`, `src/dashboard/__main__.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/cli.py` — Dashboard command-line interface. | `src/dashboard/doctor.py` — Probe the pinned dashboard toolchain. | `src/dashboard/service.py` — JSON-returning application services shared by the CLI and MCP server."
-        },
-        {
-          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI JSON output is machine-facing evidence, so document exact subcommands and failure semantics rather than paraphrasing help text."
-        },
-        {
-          "content": "Connect each important CLI command to the slash command or launcher path that invokes it. State which commands are local diagnostics, which mutate the workspace, and which only read or validate evidence."
-        }
       ],
-      "parent": "Core Engine and Domain Logic"
+      "parent": "Overview"
     },
     {
-      "title": "MCP Server and Tool Boundary",
-      "purpose": "Document the MCP server or equivalent tool surface, schemas, tool arguments, stdio/runtime boundary, workspace access, and what authority the transport does not have.",
+      "title": "CLI, MCP, and Doctor Surface",
+      "purpose": "Document command-line entry points, doctor/environment probes, MCP or script tool surfaces, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach deterministic execution.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/mcp_server.py`, `src/dashboard/webmcp.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/mcp_server.py` — Expose dashboard services over stdio MCP. | `src/dashboard/webmcp.py` — Single source for generated WebMCP tool definitions."
+          "content": "Primary sources: `src/dashboard/cli.py`, `src/dashboard/doctor.py`, `src/dashboard/service.py`, `src/dashboard/__main__.py`, `src/dashboard/mcp_server.py`, `src/dashboard/webmcp.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The MCP layer exposes deterministic entry points over stdio; it does not become a second judgement engine. Tool arguments are validated, outputs mirror CLI verdicts, and missing evidence remains unknown/fail-closed rather than being reinterpreted by the transport."
+          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI and MCP outputs are machine-facing evidence, so document exact commands, schemas, workspace confinement, and failure semantics rather than paraphrasing help text.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Explain the relationship between MCP tools, CLI subcommands, launcher execution, and hooks. If no MCP server exists, say so explicitly and document the actual CLI/script tool boundary instead of inventing one."
+          "content": "Explain how slash commands, launchers, CLI subcommands, MCP tools or scripts, and hooks connect. If this plugin has no separate MCP server, state that explicitly instead of inventing one.",
+          "author": "VibeBB maintainers"
         }
       ],
       "parent": "Core Engine and Domain Logic"
@@ -220,7 +209,7 @@
       "purpose": "Explain deterministic gate checks, report schemas, pass/fail/unknown semantics, negative tests, stale-input detection, evidence limits, and the exact boundaries of what a passing report proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/gates.py`, `src/dashboard/report.py`, `src/dashboard/faults.py`, `src/dashboard/matrix.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/gates.py` — Fail-closed contract and generated-application gates. | `src/dashboard/report.py` — Stable JSON and Markdown serialization for dashboard gate reports. | `src/dashboard/faults.py` — Decode a status field through the hash-pinned firmware fault table."
+          "content": "Primary sources: `src/dashboard/gates.py`, `src/dashboard/report.py`, `src/dashboard/faults.py`, `src/dashboard/matrix.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Static/full gates, TypeScript tests, browser tests, WASM/mruby parity, screenshot lanes, and Servo smoke checks prove different lanes. Passing one lane does not prove native transports, hardware behavior, or every browser/OS matrix entry."
@@ -232,68 +221,99 @@
       "parent": "Core Engine and Domain Logic"
     },
     {
-      "title": "Contract-to-Runtime Generation Pipeline",
-      "purpose": "Explain contract-driven dashboard generation, dependency-free runtime architecture, UI/session/codec/factory boundaries, protocol bindings, support matrix, and example contracts.",
+      "title": "Dashboard Contract and Runtime Generation",
+      "purpose": "Document dashboard contract structure, validation, runtime generation, manifests, examples, and the source-of-truth relationship between contract and generated application.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/contract.py`, `src/dashboard/generate.py`, `src/dashboard/factory.py`, `runtime/src`, `plugins/dashboard/agents/dashboard-architect.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/contract.py` — The dashboard contract is the source of truth for generated applications. | `src/dashboard/generate.py` — Deterministic static dashboard projection. | `src/dashboard/factory.py` — Read the pinned prodeng factory-test spec into the factory view configuration."
+          "content": "Primary sources: `src/dashboard/contract.py`, `src/dashboard/generate.py`, `src/dashboard/factory.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.dash.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The production browser runtime is dependency-free TypeScript. Hardware device selection requires a user gesture and hazardous commands fail closed behind in-page confirmation; do not describe silent automatic device control."
+          "content": "Explain how widgets, telemetry surfaces, protocol bindings, layout, and runtime assets are declared in the contract and projected into generated dashboard applications.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Describe the pipeline in input-to-output order and name the data objects passed between stages. Separate deterministic transformation from advisory agent judgment and make clear which steps are subprocesses or external tools."
+          "content": "A generated dashboard is a projection, not an independently editable product. Generation and static checks do not prove browser interaction, hardware transport behavior, or production suitability.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Protocol, WebMCP, WASM, and Servo Lanes",
-      "purpose": "Document generated app output, protocol export, Tauri scaffold, screenshots, WASM/mruby legs, Servo lane, WebMCP integration, reports, manifests, and hash-bound provenance.",
+      "title": "Protocol Modeling and Transport Bindings",
+      "purpose": "Document protocol modeling, protocol export, interchange inputs, transport support, matrix decisions, and how dashboard runtime messages map to product data.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/generate.py`, `src/dashboard/protocol.py`, `src/dashboard/screenshots.py`, `src/dashboard/wasm.py`, `src/dashboard/servo.py`, `src/dashboard/mrubyc.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/generate.py` — Deterministic static dashboard projection. | `src/dashboard/screenshots.py` — Deterministic Chromium screenshots of generated dashboards. | `src/dashboard/wasm.py` — Emscripten builds and runtime parity checks for portable C modules."
+          "content": "Primary sources: `src/dashboard/protocol.py`, `src/dashboard/interchange.py`, `src/dashboard/matrix.py`, `src/dashboard/service.py`, `docs/reference.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "A generated dashboard or screenshot is evidence of projection/rendering, not proof of end-to-end hardware transport. WASM, Emscripten, Servo, Chromium, and native browser lanes must be described separately."
+          "content": "Trace protocol declarations from contract or sister input into runtime-facing exports and transport support decisions. Clarify which transports are implemented and which are matrix-reported constraints.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link the visual/advisory review path: renders are evidence for review, not gate authority unless a deterministic lint/check reads them. Note deterministic byte stability, image provenance, and any external renderer subprocess requirements."
+          "content": "Do not infer interoperability from a shared field name. Hash-bound schemas, transport support, browser capability, and actual smoke evidence each prove different things.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Browser Runtime and Transports",
-      "purpose": "Document `runtime/src` TypeScript modules, session/UI/codec/factory boundaries, Web Serial/Web Bluetooth/USB/WebSocket transport behavior, browser support matrix, and runtime tests.",
+      "title": "Browser Runtime, WASM, and mruby/c Lanes",
+      "purpose": "Document the dependency-free browser runtime, WASM build lane, mruby/c integration, host/device behavior, and the limits of browser verification.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `runtime/src`, `runtime/test`, `src/dashboard/matrix.py`, `src/dashboard/faults.py`, `docs/research/browser-hardware-apis.md`, `docs/reference.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/matrix.py` — Browser hardware support facts used by validation and generated diagnostics. | `src/dashboard/faults.py` — Decode a status field through the hash-pinned firmware fault table."
+          "content": "Primary sources: `runtime`, `src/dashboard/wasm.py`, `src/dashboard/mrubyc.py`, `src/dashboard/mruby_stub.py`, `docs/architecture.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Transport support is browser- and OS-specific and user-gesture constrained. Do not claim universal hardware access; describe matrix caveats, failure modes, and tests exactly."
+          "content": "Explain how the runtime is generated and tested, where WASM or mruby/c execute device/API logic, and how host stubs differ from target firmware behavior.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Connect generated runtime expectations to `runtime/` tests, Playwright checks, platform-matrix documentation, and example dashboards."
+          "content": "Browser or stub execution is not physical-device proof. WASM parity, unit tests, and hardware transport smoke are separate evidence lanes and must not be conflated.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "WASM, mruby/c, Servo, and WebMCP",
-      "purpose": "Document mruby/c Emscripten execution, UX device API stubs, WASM parity, Servo WebDriver smoke checks, WebMCP integration, screenshot/vision lanes, and their evidence boundaries.",
+      "title": "WebMCP, Servo, and Hardware Interaction Surfaces",
+      "purpose": "Document WebMCP integration, Servo support, hardware interaction surfaces, user-gesture requirements, hazardous command confirmation, and alternative runtime lanes.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/dashboard/wasm.py`, `src/dashboard/mrubyc.py`, `src/dashboard/mruby_stub.py`, `src/dashboard/servo.py`, `src/dashboard/webmcp.py`, `src/dashboard/screenshots.py`, `docs/adr/ADR-0016-mrubyc-emscripten-leg.md`, `docs/adr/ADR-0017-mruby-api-stub.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/dashboard/wasm.py` — Emscripten builds and runtime parity checks for portable C modules. | `src/dashboard/mrubyc.py` — mruby/c Emscripten leg: compile UX ``.rb`` sources into the mruby/c VM. Mirrors the firmware contract's mrubyc pipeline: every authored Ruby file is compiled to C bytecode with the pinned ``mrbc`` and linked into a MODULARIZE ES6 module together with the… | `src/dashboard/mruby_stub.py` — Device-API stubs for the mruby/c Emscripten leg. Dashboard copy of the sister-agent stub design (mirrors ``sim.mruby_stub`` — the JSON spec is the contract, never shared code). When the UX-authored ``*.mruby-api.json`` declares device classes, sim generates…"
+          "content": "Primary sources: `src/dashboard/webmcp.py`, `src/dashboard/servo.py`, `src/dashboard/screenshots.py`, `plugins/dashboard/app`, `docs/canvas-app.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "These are specialized verification or integration lanes. Emscripten parity and Servo smoke do not prove production browser hardware transport, and a screenshot review does not override deterministic gates."
+          "content": "Describe how browser apps expose dashboard evidence, how Servo or WebMCP lanes differ from mainstream browser runs, and how hardware actions remain gated by explicit user interaction.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link to simulation/firmware mruby lanes only as sibling implementations of the shared API contract. Explain which lanes run inside the tools image and which are local TypeScript tests."
+          "content": "Do not describe experimental or alternative runtimes as generally supported unless the support matrix and tests say so. Hazardous operations must fail closed without confirmation.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
+    },
+    {
+      "title": "Matrix, Faults, Screenshots, and Evidence Review",
+      "purpose": "Document support matrix generation, fault handling, screenshot capture, visual evidence, reports, and how runtime evidence is reviewed.",
+      "parent": "Core Engine and Domain Logic",
+      "page_notes": [
+        {
+          "content": "Primary sources: `src/dashboard/matrix.py`, `src/dashboard/faults.py`, `src/dashboard/screenshots.py`, `src/dashboard/report.py`, `src/dashboard/gates.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Show how support claims, runtime failures, screenshots, reports, and gates combine into reviewable evidence for a generated dashboard.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "A screenshot or vision review is advisory evidence, not a deterministic pass. Missing browser coverage, unsupported transports, and unrun smoke tests remain limitations.",
+          "author": "VibeBB maintainers"
+        }
+      ]
     },
     {
       "title": "OpenHands and AgentCanvas Plugin",
@@ -308,7 +328,8 @@
         {
           "content": "Use the child pages for each asset class. Mention installation modes and versioned release verification only at the boundary level."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Agents and Delegation",
@@ -363,7 +384,7 @@
       "purpose": "Document lifecycle hooks by event and effect: session start, intake, pre-tool rails, generated-artifact protection, vision/image records, stop status, record debt, and shared versus repo-specific hooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/dashboard/hooks/hooks.json`, `plugins/dashboard/hooks/records-policy.json`, `plugins/dashboard/hooks/scripts/_provenance.py`, `plugins/dashboard/hooks/scripts/_records.py`, `plugins/dashboard/hooks/scripts/blind_guard.py`, `plugins/dashboard/hooks/scripts/ensure_agent_profiles.py`, `plugins/dashboard/hooks/scripts/ensure_llm_profiles.py`, `plugins/dashboard/hooks/scripts/intake_attachments.py`, `plugins/dashboard/hooks/scripts/protect_generated.py`, `plugins/dashboard/hooks/scripts/record_image_observation.py`, `plugins/dashboard/hooks/scripts/record_vision_tool_event.py`, `plugins/dashboard/hooks/scripts/report_dashboard_status.py`, `plugins/dashboard/hooks/scripts/require_records.py`, `plugins/dashboard/hooks/scripts/safety_rail.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/dashboard/hooks/scripts/_provenance.py` — Shared helpers for provenance binding in JSONL observation hooks. | `plugins/dashboard/hooks/scripts/_records.py` — Canonical stdlib VRP v2 rules for append-only JSONL record logs, validation, hashing, and deduplication. | `plugins/dashboard/hooks/scripts/blind_guard.py` — Keeps a blind reviewer isolated by denying reads of earlier reviews and impressions; the guarding hook is declared only by the blind-review agent."
+          "content": "Primary sources: `plugins/dashboard/hooks/hooks.json`, `plugins/dashboard/hooks/records-policy.json`, `plugins/dashboard/hooks/scripts/_provenance.py`, `plugins/dashboard/hooks/scripts/_records.py`, `plugins/dashboard/hooks/scripts/blind_guard.py`, `plugins/dashboard/hooks/scripts/ensure_agent_profiles.py`, `plugins/dashboard/hooks/scripts/ensure_llm_profiles.py`, `plugins/dashboard/hooks/scripts/intake_attachments.py`, `plugins/dashboard/hooks/scripts/protect_generated.py`, `plugins/dashboard/hooks/scripts/record_image_observation.py`, `plugins/dashboard/hooks/scripts/record_vision_tool_event.py`, `plugins/dashboard/hooks/scripts/report_dashboard_status.py`, `plugins/dashboard/hooks/scripts/require_records.py`, `plugins/dashboard/hooks/scripts/safety_rail.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Hooks enforce narrow deterministic rails; they are not a general security analyzer. Shared canonical hooks must stay synchronized across the family, while repo-specific hooks intentionally differ. Hook denial or record enforcement does not replace a domain gate."
@@ -379,7 +400,7 @@
       "purpose": "Explain how plugin commands resolve the package/image, Docker-only or stdlib-only execution, release-image verification, workspace registry/broker behavior, host-mode exceptions, and failure modes.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/dashboard/scripts/dashboard_launcher.py`, `plugins/dashboard/scripts/dashboard_release_image.py`, `plugins/dashboard/scripts/workspace_broker.py`, `plugins/dashboard/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/dashboard/scripts/dashboard_launcher.py` — Resolve the dashboard package and tools image, then execute an entry point. Launcher-side verification uses DASHBOARD_VERIFY_ATTESTATION=auto|require|off. It verifies lock provenance before pulls and on every prewarm; normal use does not re-verify an image… | `plugins/dashboard/scripts/dashboard_release_image.py` — Resolve and authenticate the tools image for a published Dashboard version. | `plugins/dashboard/scripts/workspace_broker.py` — AgentCanvas registry validation and local MCP stdio routing."
+          "content": "Primary sources: `plugins/dashboard/scripts/dashboard_launcher.py`, `plugins/dashboard/scripts/dashboard_release_image.py`, `plugins/dashboard/scripts/workspace_broker.py`, `plugins/dashboard/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "`dashboard_launcher.py` defaults to Docker and uses the pinned tools image. Explicit host mode exists only as a developer opt-in requiring `DASHBOARD_SRC`; it is never an automatic fallback. Image attestation verification is controlled separately."
@@ -403,7 +424,8 @@
         {
           "content": "Direct readers to the three child pages: image contents/build, digest/attestation/SBOM, and hardening/vulnerability/license controls."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tools Image Contents and Build",
@@ -426,7 +448,7 @@
       "purpose": "Explain digest pinning, image-digests.json/tools-image.json ownership, release-image verification, Sigstore/GitHub attestation, package-level SPDX SBOM, and what each artifact proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/dashboard/scripts/dashboard_release_image.py`, `scripts/validate_release_candidate.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/print_locked_image.py` — Print a digest-pinned image reference from the repository lock. | `scripts/pull_locked_image.py` — Pull a digest-pinned image from the repository lock. | `scripts/validate_release_candidate.py` — Resolve a gated Dashboard image candidate for the tagged version."
+          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/dashboard/scripts/dashboard_release_image.py`, `scripts/validate_release_candidate.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A digest lock pins identity; attestation proves the published artifact chain; SBOM supports supply-chain review. None of these alone proves functional correctness. Do not describe checked-in development pins as rewritten by normal feature PRs if the publisher owns them."
@@ -442,7 +464,7 @@
       "purpose": "Document Trivy gates, SARIF/code scanning, container hardening audits, license/notice controls, dependency update surveillance, deferrals, and approved exceptions.",
       "page_notes": [
         {
-          "content": "Primary sources: `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/trivy_gate_triage.py` — Triage Trivy image-gate findings for the publish workflows. Reads a Trivy JSON report (from ``trivy image --format json``) and groups HIGH/CRITICAL findings into the handling buckets the family uses: - ``re-resolve``: packages inside the OpenHands SDK… | `scripts/check_dependency_updates.py` — Report updates across dashboard Python, image, runtime, and scaffold pins. Surfaces include `git clone --branch` pins inside workflows (e.g. the pinned CISOfy/lynis checkout in container-audit.yml) and `npm install` pins vendored inside Dockerfiles (e.g. the…"
+          "content": "Primary sources: `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Vulnerability and license controls are policy gates with explicit waivers or deferrals, not informal judgment. Do not hide known upstream limitations; state whether a finding is fixed, deferred, waived, or not applicable."
@@ -466,14 +488,15 @@
         {
           "content": "Emphasize the difference between local verification, PR CI, locked-image e2e, release verification, and user/physical validation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tests, verify_all, and Coverage",
       "purpose": "Document unit/integration tests, verify_all stages/groups/shards, structural coverage ratchets, mutation probes, plugin-load checks, docs checks, negative tests, and how to choose the smallest useful verification.",
       "page_notes": [
         {
-          "content": "Primary sources: `tests`, `runtime/test`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/verify_docs.py`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/mutation_probe.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/structural_coverage.py` — Structural coverage beyond coverage.py: C2, MCC, MC/DC and boundary values. coverage.py measures statement (C0) and branch (C1) coverage. This module adds the criteria it cannot see, measured inside the normal pytest run: * decision coverage including… | `scripts/check_plugin_load.py` — Load plugins/dashboard through the OpenHands SDK and assert expected assets. | `scripts/verify_docs.py` — Verify relative Markdown links and the ADR index."
+          "content": "Primary sources: `tests`, `runtime/test`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A skipped test is not evidence. Coverage floors measure structural execution, not product correctness. Plugin-load checks prove asset registration, not a completed domain workflow. Match the verification claim to the exact revision and lane that ran."
@@ -489,7 +512,7 @@
       "purpose": "Document CI workflows, required checks, workflow lint/security, image publishing, release approvals/versioning, post-merge boundaries, maintenance automations, and operational runbooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-dashboard-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/validate_release_candidate.py` — Resolve a gated Dashboard image candidate for the tagged version."
+          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-dashboard-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Required-check behavior is operational truth: a skipped job may satisfy a check, workflow_dispatch does not necessarily satisfy PR rules, and release/publish steps often have main-only or approval boundaries. Do not claim post-merge or production verification from a PR lane alone."
@@ -505,7 +528,7 @@
       "purpose": "Map worked examples, architecture decision records, research notes, feature evaluations, glossaries, and improvement notes; explain which are normative, historical, or exploratory.",
       "page_notes": [
         {
-          "content": "Primary sources: `examples/smart-kettle`, `examples/bench-meter`, `docs/adr`, `docs/research`, `docs/improvement-notes.md`, `docs/reference.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
+          "content": "Primary sources: `examples/smart-kettle`, `examples/bench-meter`, `docs/adr`, `docs/research`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "ADRs explain decisions and constraints but are not all equally current; research/evaluation notes may be exploratory or negative results. Examples demonstrate supported flows only for the inputs they actually use. Do not treat roadmap or research text as shipped behavior."
