@@ -120,6 +120,7 @@ jobs:
           context: .
           file: docker/dashboard-tools.Dockerfile
           build-args: |
+            SECURITY_UPDATE_CACHE_BUSTER=${{ github.run_id }}-${{ github.run_attempt }}
             IMAGE_REVISION=${{ github.sha }}
           # Only a reviewed push to main may publish; manual dispatch runs a
           # build-only rehearsal of the Dockerfile. dry_run additionally loads

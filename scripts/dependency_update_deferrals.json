@@ -27,6 +27,27 @@
       "latest": "v27.0.0-alpha.*",
       "review_by": "2027-04-01",
       "reason": "Newest Node line is 27.0.0-alpha.* pre-releases; CI stays on the 26.x LTS line until a stable 27.x (or next LTS) ships."
+    },
+    {
+      "surface": "bundled",
+      "name": "vite",
+      "latest": "8.4.4",
+      "review_by": "2027-03-18",
+      "reason": "vite is an emsdk-vendored internal dependency. The image adopts the least-invasive security backport 8.3.7 for CVE-2026-140097; defer the feature-bearing 8.4 line until the emsdk stage rebases or a full vendored-closure review adopts it."
+    },
+    {
+      "surface": "bundled",
+      "name": "rolldown",
+      "latest": "1.5.1",
+      "review_by": "2027-03-18",
+      "reason": "rolldown is patched only because vite 8.3.7 requires 1.2.18. Defer the feature-bearing 1.5 line with the vite 8.4 line until the emsdk stage rebases or a full vendored-closure review adopts it."
+    },
+    {
+      "surface": "bundled",
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "latest": "1.5.1",
+      "review_by": "2027-03-18",
+      "reason": "The native binding must track the patched rolldown package exactly. Defer the feature-bearing 1.5 line with rolldown until the emsdk stage rebases or a full vendored-closure review adopts it."
     }
   ]
 }
