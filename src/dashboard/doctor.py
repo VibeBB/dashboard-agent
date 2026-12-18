@@ -118,18 +118,25 @@ def _emsdk_version(root: Path) -> str:
 
 
 _SERVO_IMAGE_VERSION_FILE = Path("/opt/servo/VERSION")
+_SERVO_IMAGE_EXECUTABLE = Path("/opt/servo/servo/servoshell")
 
 
-def _servo_version(root: Path) -> str:
+def _servo_version(root: Path) -> str | None:
     # Inside the tools image the build copies the checker-covered Dockerfile
     # pin into VERSION. Prefer that image-local record because locked-image CI
     # intentionally runs an older published image against a newer checkout.
+    # Legacy locked images predate VERSION: their immutable Servo payload is
+    # still image-managed, so only require a working executable there rather
+    # than comparing it with the newer checkout's next build pin.
     try:
         image_version = _SERVO_IMAGE_VERSION_FILE.read_text(encoding="utf-8").strip()
         if image_version:
             return image_version
     except OSError:
         pass
+    servo_bin = os.environ.get("SERVO_BIN")
+    if (servo_bin and Path(servo_bin).exists()) or _SERVO_IMAGE_EXECUTABLE.exists():
+        return None
     candidates = [root / "docker" / "dashboard-tools.Dockerfile"]
     project_dir = os.environ.get("OPENHANDS_PROJECT_DIR")
     if project_dir:

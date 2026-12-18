@@ -108,6 +108,8 @@ def test_doctor_servo_expectation_matches_docker_pin(
         return doctor.ToolCheck(name=name, status="ok")
 
     monkeypatch.setattr(doctor, "_SERVO_IMAGE_VERSION_FILE", tmp_path / "missing")
+    monkeypatch.setattr(doctor, "_SERVO_IMAGE_EXECUTABLE", tmp_path / "missing-servo")
+    monkeypatch.delenv("SERVO_BIN", raising=False)
     monkeypatch.setattr(doctor, "__file__", str(ROOT / "src" / "dashboard" / "doctor.py"))
     monkeypatch.setattr(doctor, "_probe", capture)
     doctor.checks()
@@ -142,6 +144,33 @@ def test_doctor_servo_expectation_prefers_image_record(
     doctor.checks()
 
     assert captured["servo"] == "0.8.0"
+
+
+def test_doctor_servo_legacy_image_without_version_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: dict[str, str | None] = {}
+
+    def capture(
+        name: str,
+        argv: list[str],
+        *,
+        required: bool,
+        expected: str | None = None,
+    ) -> doctor.ToolCheck:
+        if name == "servo":
+            captured[name] = expected
+        return doctor.ToolCheck(name=name, status="ok")
+
+    legacy_executable = tmp_path / "servoshell"
+    legacy_executable.write_text("", encoding="utf-8")
+    monkeypatch.setattr(doctor, "_SERVO_IMAGE_VERSION_FILE", tmp_path / "missing")
+    monkeypatch.setattr(doctor, "_SERVO_IMAGE_EXECUTABLE", legacy_executable)
+    monkeypatch.setattr(doctor, "__file__", str(ROOT / "src" / "dashboard" / "doctor.py"))
+    monkeypatch.setattr(doctor, "_probe", capture)
+    doctor.checks()
+
+    assert captured["servo"] is None
 
 
 def test_runtime_version_prefers_dev_dependencies_and_falls_back(
