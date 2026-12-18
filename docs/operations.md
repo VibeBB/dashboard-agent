@@ -429,7 +429,8 @@ When sweeping dependencies to latest releases:
   layout, performance, and stability fixes are adopted implicitly; experimental
   WebGL2/entries/execCommand/font/vertical-writing features remain disabled.
   `servoshell --headless` and `--webdriver` remain supported in the extracted
-  0.9.0 binary. Tauri 2.13.1/2.14.0/2.8.1 bring tray, deadlock, Windows
+  0.9.0 binary. The doctor now derives its Servo expectation from the
+  Dockerfile pin, with `/opt/servo/VERSION` as the in-image fallback. Tauri 2.13.1/2.14.0/2.8.1 bring tray, deadlock, Windows
   command-registration, MSI registry, and Linux bundler fixes. The
   tauri-runtime-wry main-thread closure dispatch is a public Rust API break,
   but the generated scaffold uses the stock runtime and does not implement

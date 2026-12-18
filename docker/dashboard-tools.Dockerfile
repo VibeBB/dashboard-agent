@@ -209,6 +209,8 @@ RUN curl --fail --location --silent --show-error \
     && tar -xzf /tmp/servo.tar.gz -C /opt/servo \
     && rm /tmp/servo.tar.gz \
     && test -x /opt/servo/servo/servoshell \
+    && echo "${SERVO_URL}" | sed -n 's#.*/download/v\([^/]*\)/.*#\1#p' > /opt/servo/VERSION \
+    && test -s /opt/servo/VERSION \
     && ldd /opt/servo/servo/servoshell | tee /tmp/servo-ldd.txt \
     && ! grep -F "not found" /tmp/servo-ldd.txt
 
