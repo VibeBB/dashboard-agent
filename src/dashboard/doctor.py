@@ -134,8 +134,7 @@ def _servo_version(root: Path) -> str | None:
             return image_version
     except OSError:
         pass
-    servo_bin = os.environ.get("SERVO_BIN")
-    if (servo_bin and Path(servo_bin).exists()) or _SERVO_IMAGE_EXECUTABLE.exists():
+    if _SERVO_IMAGE_EXECUTABLE.exists():
         return None
     candidates = [root / "docker" / "dashboard-tools.Dockerfile"]
     project_dir = os.environ.get("OPENHANDS_PROJECT_DIR")
