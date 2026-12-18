@@ -70,20 +70,20 @@ def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic(tmp_pa
         "tauri-plugin-serialplugin-api": "4.2.6",
     }
     assert package["devDependencies"] == {
-        "@tauri-apps/cli": "2.13.0",
+        "@tauri-apps/cli": "2.13.1",
         "esbuild": "0.28.2",
     }
 
     cargo = tomllib.loads(first["src-tauri/Cargo.toml"].decode())
     assert cargo["dependencies"] == {
-        "tauri": {"version": "=2.13.0"},
-        "tauri-runtime": {"version": "=2.13.0"},
-        "tauri-runtime-wry": {"version": "=2.13.0"},
-        "tauri-macros": {"version": "=2.8.0"},
+        "tauri": {"version": "=2.13.1"},
+        "tauri-runtime": {"version": "=2.13.1"},
+        "tauri-runtime-wry": {"version": "=2.14.0"},
+        "tauri-macros": {"version": "=2.8.1"},
         "tauri-plugin-blec": {"version": "=0.20.0"},
         "tauri-plugin-serialplugin": {"version": "=4.2.6"},
     }
-    assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.8.0"}}
+    assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.8.1"}}
     assert cargo["lib"]["crate-type"] == ["staticlib", "cdylib", "rlib"]
     assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.100.1"\n'
     assert b"await connectBleDevice(address, onDisconnect)" in first["src/bridge.ts"]

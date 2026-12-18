@@ -105,7 +105,7 @@ def _default_run_uv(command: list[str], cwd: Path) -> str:
         check=True,
         timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
-    return result.stdout
+    return result.stdout + result.stderr
 
 
 def _dict(value: Any, message: str) -> dict[str, Any]:
@@ -796,7 +796,9 @@ def check_docker_args(
                 )
             )
             continue
-        latest = _github_latest_tag(repo, list_remote_tags, stable_only=arg == "MRUBY_VERSION")
+        latest = _github_latest_tag(
+            repo, list_remote_tags, stable_only=arg in {"MRUBY_VERSION", "NODE_VERSION"}
+        )
         latest_cmp = latest.removeprefix(strip)
         current_cmp = current.removeprefix(strip)
         outdated = bool(latest_cmp) and latest_cmp != current_cmp
@@ -815,7 +817,7 @@ def check_docker_args(
     return statuses
 
 
-def _docker_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]:
+def _docker_statuses(root: Path, list_remote_tags: ListRemoteTags) -> list[DependencyStatus]:
     statuses: list[DependencyStatus] = []
     for dockerfile in sorted((root / "docker").glob("*.Dockerfile")):
         text = dockerfile.read_text(encoding="utf-8")
@@ -840,11 +842,8 @@ def _docker_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus
         if servo_url:
             version_match = _SERVO_VERSION.search(servo_url)
             current = version_match.group(1) if version_match else "?"
-            latest = _latest_json_value(
-                fetch_json,
-                "https://api.github.com/repos/servo/servo/releases/latest",
-                "tag_name",
-            )
+            latest_tag = _github_latest_tag("servo/servo", list_remote_tags, stable_only=True)
+            latest = latest_tag or None
             statuses.append(
                 DependencyStatus(
                     "servo",
@@ -1199,7 +1198,7 @@ def check_dependency_updates(
         *check_workflow_downloads(root, fetch_json=fetch_json, list_remote_tags=cached_tags),
         *check_workflow_tool_versions(root, list_remote_tags=cached_tags),
         *check_python_versions(root, list_remote_tags=cached_tags),
-        *_docker_statuses(root, fetch_json),
+        *_docker_statuses(root, cached_tags),
         *check_docker_args(root, list_remote_tags=cached_tags),
         *check_docker_npm_pins(root, fetch_json),
         *check_bundled_undici(root, fetch_json=fetch_json),

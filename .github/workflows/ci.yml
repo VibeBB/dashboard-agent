@@ -75,7 +75,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         id: setup-uv
         with:
-          version: 0.13.13
+          version: 0.14.0
           python-version: ${{ matrix.python-version }}
           cache-suffix: python-${{ matrix.python-version }}
       - name: Sync dependencies
@@ -145,7 +145,7 @@ jobs:
         id: setup-uv
         continue-on-error: true
         with:
-          version: 0.13.13
+          version: 0.14.0
           python-version: "3.15"
           cache-suffix: python-3.15
           # The canary's uv sync always fails while deps lack 3.15
