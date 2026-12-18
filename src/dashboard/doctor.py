@@ -117,9 +117,19 @@ def _emsdk_version(root: Path) -> str:
         return ""
 
 
+_SERVO_IMAGE_VERSION_FILE = Path("/opt/servo/VERSION")
+
+
 def _servo_version(root: Path) -> str:
-    # Like the Emscripten pin, prefer the checker-covered Dockerfile and use
-    # the image-local copy only when the source checkout is unavailable.
+    # Inside the tools image the build copies the checker-covered Dockerfile
+    # pin into VERSION. Prefer that image-local record because locked-image CI
+    # intentionally runs an older published image against a newer checkout.
+    try:
+        image_version = _SERVO_IMAGE_VERSION_FILE.read_text(encoding="utf-8").strip()
+        if image_version:
+            return image_version
+    except OSError:
+        pass
     candidates = [root / "docker" / "dashboard-tools.Dockerfile"]
     project_dir = os.environ.get("OPENHANDS_PROJECT_DIR")
     if project_dir:
@@ -134,10 +144,7 @@ def _servo_version(root: Path) -> str:
                     return match.group(1)
         except OSError:
             continue
-    try:
-        return Path("/opt/servo/VERSION").read_text(encoding="utf-8").strip()
-    except OSError:
-        return ""
+    return ""
 
 
 def checks() -> list[ToolCheck]:
