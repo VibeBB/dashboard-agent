@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tomllib
@@ -116,6 +117,36 @@ def _emsdk_version(root: Path) -> str:
         return ""
 
 
+_SERVO_IMAGE_VERSION_FILE = Path("/opt/servo/VERSION")
+
+
+def _servo_version(root: Path) -> str:
+    # Inside the tools image the build copies the checker-covered Dockerfile
+    # pin into VERSION. Prefer that image-local record because locked-image CI
+    # intentionally runs an older published image against a newer checkout.
+    try:
+        image_version = _SERVO_IMAGE_VERSION_FILE.read_text(encoding="utf-8").strip()
+        if image_version:
+            return image_version
+    except OSError:
+        pass
+    candidates = [root / "docker" / "dashboard-tools.Dockerfile"]
+    project_dir = os.environ.get("OPENHANDS_PROJECT_DIR")
+    if project_dir:
+        candidates.append(Path(project_dir) / "docker" / "dashboard-tools.Dockerfile")
+    for dockerfile in candidates:
+        try:
+            for line in dockerfile.read_text(encoding="utf-8").splitlines():
+                if not line.startswith("ARG SERVO_URL="):
+                    continue
+                match = re.search(r"/download/v([^/]+)/", line)
+                if match:
+                    return match.group(1)
+        except OSError:
+            continue
+    return ""
+
+
 def checks() -> list[ToolCheck]:
     root = Path(__file__).resolve().parents[2]
     runtime_bin = root / "runtime" / "node_modules" / ".bin"
@@ -142,7 +173,7 @@ def checks() -> list[ToolCheck]:
             runtime_versions["playwright"],
         ),
         ("emcc", ["emcc", "--version"], True, _emsdk_version(root)),
-        ("servo", [servo, "--version"], True, "0.8.0"),
+        ("servo", [servo, "--version"], True, _servo_version(root)),
     )
     return [
         _probe(name, argv, required=required, expected=expected)

@@ -22,7 +22,7 @@ registered workspace. Do not register workspaces that this agent must not access
 
 The exact audited IDs in the bundled Node block of `.trivyignore`
 expire **2026-12-20**. The affected packages are tar 7.5.16 and 7.5.22.
-Source: Emscripten SDK 7.0.3 and Node 26.15.0 bundled npm.
+Source: Emscripten SDK 7.0.3 and Node 26.15.1 bundled npm.
 
 The tar fixes require 7.5.24, 8.0.0, or 8.0.2 depending on the ID.
 Forcing tar 8 into npm is incompatible.
@@ -407,3 +407,66 @@ When sweeping dependencies to latest releases:
   broad transitive upgrade. Repo-specific update: TypeScript dev snapshot 7.2.0-dev.20261206.1 -> 7.2.0-dev.20261209.1.
   Full changelog review:
   [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md).
+
+- 2026-12-18: Dependency sweep. sdk/tools `==1.67.0` -> `==1.73.1`,
+  uv `==0.13.13` -> `==0.14.0`, pytest-xdist `3.8.0` -> `3.9.0`,
+  ruff `0.17.6` -> `0.17.8`, and codeql-action v4.39.6 -> v4.39.7.
+  Python lockfiles were regenerated with uv 0.14.0, including checker-visible
+  transitive maintenance updates.
+  The dependency checkers now parse uv dry-run update lines from stderr as well
+  as stdout because uv 0.14.0 emits those lines on stderr; this keeps the
+  transitive-drift surface exhaustive.
+  Servo latest-version lookup now uses git tags instead of the GitHub release API,
+  avoiding rate-limit-induced unknowns while retaining stable-tag filtering.
+  Full shared changelog review:
+  [SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md).
+  Repo-specific updates: mruby `4.1.0` -> `4.1.1` (security-only fixes, no
+  bytecode/API change); ws `8.23.1` -> `8.23.3` (remote DoS fixes plus
+  extension/handshake correctness, adopted through the vendored npm patch);
+  Node.js `26.15.0` -> `26.15.1`; Servo `v0.8.0` -> `v0.9.0`;
+  Tauri stable scaffold crates/CLI; and Playwright `1.65.2` -> `1.66.1`. The complete Servo v0.9.0 notes were
+  reviewed: WebDriver navigation/window reliability, popover/form/focus,
+  layout, performance, and stability fixes are adopted implicitly; experimental
+  WebGL2/entries/execCommand/font/vertical-writing features remain disabled.
+  `servoshell --headless` and `--webdriver` remain supported in the extracted
+  0.9.0 binary. The doctor now derives its Servo expectation from the
+  Dockerfile pin, with `/opt/servo/VERSION` as the in-image fallback. Tauri 2.13.1/2.14.0/2.8.1 bring tray, deadlock, Windows
+  command-registration, MSI registry, and Linux bundler fixes. The
+  tauri-runtime-wry main-thread closure dispatch is a public Rust API break,
+  but the generated scaffold uses the stock runtime and does not implement
+  that API; no scaffold architecture change is adopted. Playwright 1.66.0
+  retry/project-web-server/visible-locator/profile-connection/MP4/background
+  page/lock APIs are available but not needed by the current runtime tests;
+  its breaking async `waitForFunction`, aria-snapshot, and cookie-default-path
+  changes do not affect the current tests (none use those surfaces). v1.66.1
+  is a browser-roll/locale patch. Node 26.15.1 keeps npm 11.21.3 with tar
+  7.5.22 and undici 6.29.1, so the vendored npm patching remains necessary.
+  `@types/node` is a types-only patch and the TypeScript pin is a moving upstream nightly without a stable changelog;
+  adoption is limited to compiler/type fixes, with no compiler-option change.
+
+2026-12-18 publish-gate follow-up: the refreshed Trivy DB reports
+CVE-2026-140097 in the emsdk-vendored vite 8.3.5. The image now patches
+the vendored package closure to vite 8.3.8 plus rolldown and its Linux x64
+binding 1.2.19 from sha256-verified npm tarballs; vite 8.3.6 through 8.3.8
+and rolldown 1.2.17 through 1.2.19 changelogs were reviewed and contain no
+API adoption needed by the Emscripten tooling. The checker tracks the
+compatible vite 8.3.x and rolldown 1.2.x patch lines for these
+upstream-internal emsdk packages. The feature-bearing vite 8.4.x and
+rolldown 1.5.x lines are not adopted here; they belong to a future emsdk
+rebase or a full vendored-closure review rather than a hidden deferral.
+CVE-2026-97044/97047/97048/97049/97053
+remain in the vendored tsgo Go runtime. The pinned emsdk stage is
+already the current 7.0.3 release and these payload binaries cannot be rebuilt
+safely in-repo without changing upstream's node_modules closure, so the IDs are
+waived to 2027-03-18 and re-verified on the next emsdk stage bump.
+
+2026-12-18 publish-cache hardening: the tools-image publish build now passes a
+per-run `SECURITY_UPDATE_CACHE_BUSTER` build argument and the Dockerfile uses it
+in the final apt security-refresh layer. This preserves cache reuse for heavy
+toolchain/dependency layers while preventing a stale cached apt layer from
+hiding security fixes that were published after the pinned base digest. Local
+builds keep the deterministic `local` default.
+
+2026-12-18 dependency-checker hardening: bundled npm package latest-version
+selection now ignores prerelease versions instead of failing the whole lookup,
+so a beta in a later major cannot hide stable patch drift in the pinned major.

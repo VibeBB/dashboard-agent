@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
@@ -88,6 +89,59 @@ def test_doctor_uv_expectation_matches_pyproject_required_version(
         "required-version"
     ]
     assert captured["uv"] == cast(str, required).removeprefix("==")
+
+
+def test_doctor_servo_expectation_matches_docker_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: dict[str, str | None] = {}
+
+    def capture(
+        name: str,
+        argv: list[str],
+        *,
+        required: bool,
+        expected: str | None = None,
+    ) -> doctor.ToolCheck:
+        if name == "servo":
+            captured[name] = expected
+        return doctor.ToolCheck(name=name, status="ok")
+
+    monkeypatch.setattr(doctor, "_SERVO_IMAGE_VERSION_FILE", tmp_path / "missing")
+    monkeypatch.setattr(doctor, "__file__", str(ROOT / "src" / "dashboard" / "doctor.py"))
+    monkeypatch.setattr(doctor, "_probe", capture)
+    doctor.checks()
+
+    dockerfile = (ROOT / "docker" / "dashboard-tools.Dockerfile").read_text(encoding="utf-8")
+    match = re.search(r"^ARG SERVO_URL=.*/download/v([^/]+)/", dockerfile, re.MULTILINE)
+    assert match is not None
+    assert captured["servo"] == match.group(1)
+
+
+def test_doctor_servo_expectation_prefers_image_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: dict[str, str | None] = {}
+
+    def capture(
+        name: str,
+        argv: list[str],
+        *,
+        required: bool,
+        expected: str | None = None,
+    ) -> doctor.ToolCheck:
+        if name == "servo":
+            captured[name] = expected
+        return doctor.ToolCheck(name=name, status="ok")
+
+    version_file = tmp_path / "VERSION"
+    version_file.write_text("0.8.0\n", encoding="utf-8")
+    monkeypatch.setattr(doctor, "_SERVO_IMAGE_VERSION_FILE", version_file)
+    monkeypatch.setattr(doctor, "__file__", str(ROOT / "src" / "dashboard" / "doctor.py"))
+    monkeypatch.setattr(doctor, "_probe", capture)
+    doctor.checks()
+
+    assert captured["servo"] == "0.8.0"
 
 
 def test_runtime_version_prefers_dev_dependencies_and_falls_back(

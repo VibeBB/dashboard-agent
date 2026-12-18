@@ -402,7 +402,7 @@ def build_tauri_scaffold(contract: DashboardContract) -> dict[str, bytes]:
         },
         "dependencies": dependencies,
         "devDependencies": {
-            "@tauri-apps/cli": "2.13.0",
+            "@tauri-apps/cli": "2.13.1",
             "esbuild": "0.28.2",
         },
     }
@@ -412,10 +412,10 @@ def build_tauri_scaffold(contract: DashboardContract) -> dict[str, bytes]:
     if has_serial:
         permissions.append("serialplugin:default")
     cargo_dependencies = [
-        'tauri = { version = "=2.13.0" }',
-        'tauri-runtime = { version = "=2.13.0" }',
-        'tauri-runtime-wry = { version = "=2.13.0" }',
-        'tauri-macros = { version = "=2.8.0" }',
+        'tauri = { version = "=2.13.1" }',
+        'tauri-runtime = { version = "=2.13.1" }',
+        'tauri-runtime-wry = { version = "=2.14.0" }',
+        'tauri-macros = { version = "=2.8.1" }',
     ]
     if has_ble:
         cargo_dependencies.append('tauri-plugin-blec = { version = "=0.20.0" }')
@@ -504,7 +504,7 @@ await writeFile(
             'crate-type = ["staticlib", "cdylib", "rlib"]\n'
             "\n"
             "[build-dependencies]\n"
-            'tauri-build = { version = "=2.8.0" }\n'
+            'tauri-build = { version = "=2.8.1" }\n'
             "\n"
             "[dependencies]\n" + "\n".join(cargo_dependencies) + "\n"
         ).encode(),

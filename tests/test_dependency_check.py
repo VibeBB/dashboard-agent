@@ -12,7 +12,10 @@ from scripts.check_dependency_updates import (
     DependencyStatus,
     apply_deferrals,
     check_bundled_cross_spawn,
+    check_bundled_rolldown,
+    check_bundled_rolldown_binding,
     check_bundled_undici,
+    check_bundled_vite,
     check_bundled_ws,
     check_dependency_updates,
     check_git_clones,
@@ -79,7 +82,7 @@ def test_checker_covers_required_dependency_surfaces() -> None:
 def test_current_dependency_deferrals_have_review_dates() -> None:
     deferrals = load_deferrals(ROOT)
 
-    assert len(deferrals) == 5
+    assert len(deferrals) == 4
     assert {item.review_by for item in deferrals} == {
         date(2027, 1, 3),
         date(2027, 1, 8),
@@ -87,7 +90,6 @@ def test_current_dependency_deferrals_have_review_dates() -> None:
     }
     assert {item.name for item in deferrals} == {
         "nodejs/node (major)",
-        "NODE_VERSION",
         "emscripten/emsdk",
         "node",
         "*",
@@ -154,7 +156,7 @@ def test_tauri_deferral_excludes_stable_updates_and_other_packages() -> None:
         DependencyStatus(
             "tauri-scaffold",
             "tauri",
-            "2.13.0",
+            "2.13.1",
             "3.0.0-alpha.6",
             "src/dashboard/generate.py",
             True,
@@ -329,7 +331,7 @@ def test_docker_args_track_upstream_tags(tmp_path: Path) -> None:
     )
 
     statuses = check_dependency_updates_module.check_docker_args(
-        tmp_path, list_remote_tags=lambda _url: ["v26.11.0", "v26.12.0"]
+        tmp_path, list_remote_tags=lambda _url: ["v26.11.0", "v26.12.0", "v27.0.0-alpha.0.4.0"]
     )
 
     assert len(statuses) == 2
@@ -568,3 +570,45 @@ def test_check_bundled_undici_resolves_npm_via_node_index(tmp_path: Path):
     assert bundled.latest == "6.29.0 (node v9.9.9 npm 1.2.3)"
     assert not bundled.outdated
     assert "still required" in bundled.note
+
+
+def test_default_run_uv_reads_update_lines_from_stderr(tmp_path: Path) -> None:
+    fake_uv = tmp_path / "fake-uv"
+    fake_uv.write_text(
+        "#!/bin/sh\necho 'Update transitive-dep v1.0.0 -> v1.1.0' >&2\n",
+        encoding="utf-8",
+    )
+    fake_uv.chmod(0o755)
+    output = check_dependency_updates_module._default_run_uv(  # pyright: ignore[reportPrivateUsage]
+        [str(fake_uv)], tmp_path
+    )
+    assert "Update transitive-dep v1.0.0 -> v1.1.0" in output
+
+
+def test_check_bundled_vite_rolldown_track_pins(tmp_path: Path):
+    (tmp_path / "docker").mkdir()
+    (tmp_path / "docker" / "tools.Dockerfile").write_text(
+        "FROM scratch\nARG VITE_VERSION=8.3.7\nARG ROLLDOWN_VERSION=1.2.18\n",
+        encoding="utf-8",
+    )
+    payloads: dict[str, Any] = {
+        "https://registry.npmjs.org/vite": {"versions": {"8.3.7": {}, "8.3.9": {}, "8.4.4": {}}},
+        "https://registry.npmjs.org/rolldown": {
+            "versions": {"1.2.18": {}, "1.2.20": {}, "1.5.1": {}}
+        },
+        "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu": {
+            "versions": {"1.2.18": {}, "1.2.20": {}, "1.5.1": {}}
+        },
+    }
+    statuses = [
+        *check_bundled_vite(tmp_path, fetch_json=lambda url: payloads[url]),
+        *check_bundled_rolldown(tmp_path, fetch_json=lambda url: payloads[url]),
+        *check_bundled_rolldown_binding(tmp_path, fetch_json=lambda url: payloads[url]),
+    ]
+    assert [status.name for status in statuses] == [
+        "vite",
+        "rolldown",
+        "@rolldown/binding-linux-x64-gnu",
+    ]
+    assert [status.latest for status in statuses] == ["8.3.9", "1.2.20", "1.2.20"]
+    assert all(status.outdated for status in statuses)

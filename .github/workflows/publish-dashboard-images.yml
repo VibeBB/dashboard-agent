@@ -120,6 +120,7 @@ jobs:
           context: .
           file: docker/dashboard-tools.Dockerfile
           build-args: |
+            SECURITY_UPDATE_CACHE_BUSTER=${{ github.run_id }}-${{ github.run_attempt }}
             IMAGE_REVISION=${{ github.sha }}
           # Only a reviewed push to main may publish; manual dispatch runs a
           # build-only rehearsal of the Dockerfile. dry_run additionally loads
@@ -265,7 +266,7 @@ jobs:
       - name: Upload Trivy SARIF
         # A rehearsal must not file code-scanning alerts; upload stays push-only.
         if: always() && github.event_name == 'push' && hashFiles('trivy-image.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-image.sarif
           category: trivy-dashboard-tools

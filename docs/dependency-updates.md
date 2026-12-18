@@ -1,5 +1,27 @@
 # Dependency update reports
 
+## 2026-12-18 update (sdk 1.73.1, uv 0.14.0, codeql-action v4.39.7)
+
+sdk/tools `==1.67.0` -> `==1.73.1`, uv `==0.13.13` -> `==0.14.0`,
+pytest-xdist `3.8.0` -> `3.9.0`, ruff `0.17.6` -> `0.17.8`, and
+codeql-action v4.39.6 -> v4.39.7. Python lockfiles were regenerated with
+uv 0.14.0, including checker-visible transitive maintenance updates. The
+dependency checker now parses uv dry-run update lines from stderr as well as
+stdout because uv 0.14.0 emits those lines on stderr; this keeps the
+transitive-drift surface exhaustive.
+Servo latest-version lookup now uses stable git tags instead of the GitHub
+release API.
+Full shared changelog review:
+[SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md).
+
+Repo-specific updates: Node.js `26.15.0` -> `26.15.1`, mruby `4.1.0` ->
+`4.1.1`, ws `8.23.1` -> `8.23.3`, Servo `v0.8.0` -> `v0.9.0`, Tauri
+cli/runtime scaffold pins, Playwright `1.65.2` -> `1.66.1`, `@types/node`
+`26.6.11` -> `26.6.12`, and TypeScript nightly `7.2.0-dev.20261209.1` ->
+`7.2.0-dev.20261217.1`. The Servo binary smoke check still reports headless
+and WebDriver support; Tauri crate/API mixed versions were checked for
+upstream compatibility.
+
 ## 2026-12-06 mruby compiler update
 
 - [mruby 4.1.0](https://github.com/mruby/mruby/blob/4.1.0/NEWS.md):
