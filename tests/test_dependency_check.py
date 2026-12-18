@@ -82,20 +82,16 @@ def test_checker_covers_required_dependency_surfaces() -> None:
 def test_current_dependency_deferrals_have_review_dates() -> None:
     deferrals = load_deferrals(ROOT)
 
-    assert len(deferrals) == 7
+    assert len(deferrals) == 4
     assert {item.review_by for item in deferrals} == {
         date(2027, 1, 3),
         date(2027, 1, 8),
-        date(2027, 3, 18),
         date(2027, 4, 1),
     }
     assert {item.name for item in deferrals} == {
         "nodejs/node (major)",
         "emscripten/emsdk",
         "node",
-        "vite",
-        "rolldown",
-        "@rolldown/binding-linux-x64-gnu",
         "*",
     }
 
@@ -595,11 +591,13 @@ def test_check_bundled_vite_rolldown_track_pins(tmp_path: Path):
         "FROM scratch\nARG VITE_VERSION=8.3.7\nARG ROLLDOWN_VERSION=1.2.18\n",
         encoding="utf-8",
     )
-    payloads = {
-        "https://registry.npmjs.org/vite": {"versions": {"8.3.7": {}, "8.3.8": {}}},
-        "https://registry.npmjs.org/rolldown": {"versions": {"1.2.18": {}, "1.2.19": {}}},
+    payloads: dict[str, Any] = {
+        "https://registry.npmjs.org/vite": {"versions": {"8.3.7": {}, "8.3.9": {}, "8.4.4": {}}},
+        "https://registry.npmjs.org/rolldown": {
+            "versions": {"1.2.18": {}, "1.2.20": {}, "1.5.1": {}}
+        },
         "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu": {
-            "versions": {"1.2.18": {}, "1.2.19": {}}
+            "versions": {"1.2.18": {}, "1.2.20": {}, "1.5.1": {}}
         },
     }
     statuses = [
@@ -612,5 +610,5 @@ def test_check_bundled_vite_rolldown_track_pins(tmp_path: Path):
         "rolldown",
         "@rolldown/binding-linux-x64-gnu",
     ]
-    assert [status.latest for status in statuses] == ["8.3.8", "1.2.19", "1.2.19"]
+    assert [status.latest for status in statuses] == ["8.3.9", "1.2.20", "1.2.20"]
     assert all(status.outdated for status in statuses)
