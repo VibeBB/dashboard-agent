@@ -983,6 +983,8 @@ _NODE_ARG = re.compile(r"^ARG\s+NODE_VERSION=(\S+)", re.M)
 _UNDICI_PACKUMENT_URL = "https://registry.npmjs.org/undici"
 _UNDICI_ARG = re.compile(r"^ARG\s+UNDICI_VERSION=(\S+)", re.M)
 _CROSS_SPAWN_ARG = re.compile(r"^ARG\s+CROSS_SPAWN_VERSION=(\S+)", re.M)
+_TAR_ARG = re.compile(r"^ARG\s+TAR_VERSION=(\S+)", re.M)
+_HTTP_CACHE_SEMANTICS_ARG = re.compile(r"^ARG\s+HTTP_CACHE_SEMANTICS_VERSION=(\S+)", re.M)
 _WS_ARG = re.compile(r"^ARG\s+WS_VERSION=(\S+)", re.M)
 _VITE_ARG = re.compile(r"^ARG\s+VITE_VERSION=(\S+)", re.M)
 _ROLLDOWN_ARG = re.compile(r"^ARG\s+ROLLDOWN_VERSION=(\S+)", re.M)
@@ -1129,6 +1131,27 @@ def check_bundled_cross_spawn(
     return _check_bundled_package(repo_root, "cross-spawn", _CROSS_SPAWN_ARG, fetch_json)
 
 
+def check_bundled_tar(
+    repo_root: Path,
+    *,
+    fetch_json: FetchJson = _default_fetch_json,
+) -> list[DependencyStatus]:
+    return _check_bundled_package(repo_root, "tar", _TAR_ARG, fetch_json)
+
+
+def check_bundled_http_cache_semantics(
+    repo_root: Path,
+    *,
+    fetch_json: FetchJson = _default_fetch_json,
+) -> list[DependencyStatus]:
+    return _check_bundled_package(
+        repo_root,
+        "http-cache-semantics",
+        _HTTP_CACHE_SEMANTICS_ARG,
+        fetch_json,
+    )
+
+
 def check_bundled_ws(
     repo_root: Path,
     *,
@@ -1265,6 +1288,8 @@ def check_dependency_updates(
         *check_docker_npm_pins(root, fetch_json),
         *check_bundled_undici(root, fetch_json=fetch_json),
         *check_bundled_cross_spawn(root, fetch_json=fetch_json),
+        *check_bundled_tar(root, fetch_json=fetch_json),
+        *check_bundled_http_cache_semantics(root, fetch_json=fetch_json),
         *check_bundled_ws(root, fetch_json=fetch_json),
         *check_bundled_vite(root, fetch_json=fetch_json),
         *check_bundled_rolldown(root, fetch_json=fetch_json),

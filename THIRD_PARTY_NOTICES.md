@@ -22,6 +22,8 @@ includes or invokes the following third-party software:
 | `@types/w3c-web-usb` | 1.0.14 | MIT |
 | Emscripten SDK | 7.0.3, image digest `sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c797a3de04e5e09144a11` | MIT / UIUC |
 | `cross-spawn` | 7.1.2 (in-place swap of emsdk/npm copies, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT |
+| tar | 7.5.24 (in-place swap of npm copies, `TAR_VERSION`/`TAR_SHA256`) | BlueOak-1.0.0 |
+| http-cache-semantics | 4.3.0 (in-place swap of npm copies, `HTTP_CACHE_SEMANTICS_VERSION`/`HTTP_CACHE_SEMANTICS_SHA256`) | BSD-2-Clause |
 | ws | 8.23.4 (in-place swap of the emsdk-vendored copy, `WS_VERSION`/`WS_SHA256`) | MIT |
 | vite | 8.3.8 (in-place swap of the emsdk-vendored copy, `VITE_VERSION`/`VITE_SHA256`) | MIT |
 | rolldown | 1.2.19 with `@rolldown/binding-linux-x64-gnu` 1.2.19 (in-place swap, `ROLLDOWN_VERSION`/`ROLLDOWN_SHA256`/`ROLLDOWN_BINDING_SHA256`) | MIT |
