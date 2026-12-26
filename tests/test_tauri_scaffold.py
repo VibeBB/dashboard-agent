@@ -85,7 +85,7 @@ def test_smart_kettle_tauri_scaffold_is_pinned_complete_and_deterministic(tmp_pa
     }
     assert cargo["build-dependencies"] == {"tauri-build": {"version": "=2.8.1"}}
     assert cargo["lib"]["crate-type"] == ["staticlib", "cdylib", "rlib"]
-    assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.100.1"\n'
+    assert first["rust-toolchain.toml"] == b'[toolchain]\nchannel = "1.101.0"\n'
     assert b"await connectBleDevice(address, onDisconnect)" in first["src/bridge.ts"]
     assert (
         b"Object.entries(ports).map(([path, info]) => [path, { ...info, path }])"

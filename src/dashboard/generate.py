@@ -491,7 +491,7 @@ await writeFile(
   html.replace(dashboardTag, `<script src="bridge.js"></script>\\n${dashboardTag}`),
 );
 """,
-        "rust-toolchain.toml": b'[toolchain]\nchannel = "1.100.1"\n',
+        "rust-toolchain.toml": b'[toolchain]\nchannel = "1.101.0"\n',
         "src-tauri/Cargo.toml": (
             "[package]\n"
             f'name = "{contract.name}"\n'
