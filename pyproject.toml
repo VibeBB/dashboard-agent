@@ -81,12 +81,12 @@ source = ["src/dashboard"]
 # Ratchet floors (percent) for scripts/structural_coverage.py, measured on
 # main (after VRP v2 vendored src/dashboard/_vrp.py) minus one point for
 # interpreter variance. Raise them, never lower.
-c0 = 81
-c1 = 68
-decision = 61
-c2 = 57
-mcdc = 27
-boundary = 42
+c0 = 82
+c1 = 69
+decision = 63
+c2 = 59
+mcdc = 31
+boundary = 43
 
 [tool.vibebb-mutation]
 # Advisory weekly mutation probe (scripts/mutation_probe.py); never a gate.

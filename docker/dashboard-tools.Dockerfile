@@ -384,4 +384,8 @@ RUN chmod -R a+rX \
         /opt/uv-python \
     && chmod a+rx /usr/local/bin/dashboard-entrypoint
 
+# CIS Docker DS-0026: the image is a batch CLI, not a long-running service —
+# mark the absence of a probe explicitly instead of leaving it undefined.
+HEALTHCHECK NONE
+
 ENTRYPOINT ["/usr/local/bin/dashboard-entrypoint"]
