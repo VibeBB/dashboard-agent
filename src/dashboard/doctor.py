@@ -90,11 +90,19 @@ def _uv_version(root: Path) -> str:
     return required.removeprefix("==").removeprefix("v")
 
 
+_EMSDK_IMAGE_VERSION_FILE = Path("/emsdk/upstream/emscripten/emscripten-version.txt")
+
+
 def _emsdk_version(root: Path) -> str:
-    # The Dockerfile is the checker-covered pin source. Inside the tools image
-    # it is only reachable through the launcher's workspace mount
-    # (OPENHANDS_PROJECT_DIR); a bare container falls back to the vendored
-    # toolchain's own version file.
+    # Prefer the running tools image's vendored version file because locked-image
+    # CI and development checkouts intentionally run an older published image
+    # against a newer checkout whose Dockerfile already carries the next pin.
+    try:
+        image_version = _EMSDK_IMAGE_VERSION_FILE.read_text(encoding="utf-8").strip().strip('"')
+        if image_version:
+            return image_version
+    except OSError:
+        pass
     candidates = [root / "docker" / "dashboard-tools.Dockerfile"]
     project_dir = os.environ.get("OPENHANDS_PROJECT_DIR")
     if project_dir:
@@ -106,15 +114,7 @@ def _emsdk_version(root: Path) -> str:
                     return line.split(":", 1)[1].split("@", 1)[0].split()[0]
         except OSError:
             continue
-    try:
-        return (
-            Path("/emsdk/upstream/emscripten/emscripten-version.txt")
-            .read_text(encoding="utf-8")
-            .strip()
-            .strip('"')
-        )
-    except OSError:
-        return ""
+    return ""
 
 
 _SERVO_IMAGE_VERSION_FILE = Path("/opt/servo/VERSION")
