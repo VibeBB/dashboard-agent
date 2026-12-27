@@ -20,7 +20,7 @@ includes or invokes the following third-party software:
 | `@types/node` | 26.6.12 | MIT |
 | `@types/web-bluetooth` | 0.0.22 | MIT |
 | `@types/w3c-web-usb` | 1.0.14 | MIT |
-| Emscripten SDK | 7.0.3, image digest `sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c797a3de04e5e09144a11` | MIT / UIUC |
+| Emscripten SDK | 7.0.5, image digest `sha256:b65cf3fb6a6737d45401458342164e1e5a1f20b5917bc4dc6c445bae6a0f10c1` | MIT / UIUC |
 | `cross-spawn` | 7.1.2 (in-place swap of emsdk/npm copies, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT |
 | tar | 7.5.24 (in-place swap of npm copies, `TAR_VERSION`/`TAR_SHA256`) | BlueOak-1.0.0 |
 | http-cache-semantics | 4.3.0 (in-place swap of npm copies, `HTTP_CACHE_SEMANTICS_VERSION`/`HTTP_CACHE_SEMANTICS_SHA256`) | BSD-2-Clause |
