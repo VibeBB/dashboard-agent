@@ -231,7 +231,7 @@ def _pypi_statuses(root: Path, fetch_json: FetchJson) -> list[DependencyStatus]:
 
 _YANKED_RE = re.compile(
     r"([A-Za-z0-9][A-Za-z0-9_.-]*)\s*"
-    r"(?:==\s*([A-Za-z0-9_.+-]+)|([<>!=~]+[^,\s)]+(?:\s*,\s*[<>!=~]+[^,\s)]+)*))"
+    r"(?:==\s*([A-Za-z0-9_.+-]+)|([<>!=~]+[^\s,<>!=~)]+(?:,[<>!=~]+[^\s,<>!=~)]+)*))"
     r"\s+(?:was|were)\s+yanked"
 )
 
